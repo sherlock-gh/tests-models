@@ -2,7 +2,7 @@
 
 You are continuing a comparison of local LLMs for the owner's home lab. Read `CLAUDE.md` at the repo's root (roles, how rounds run), then `README.md` in this folder (goal, rules, tests).
 
-- Status: http://192.168.50.100:18100/tests/2026-11-models/round4/ (redrawn by the runners; `ROUND=round4 python3 status.py ~/scaffolding/tests-2026-11-models` here redraws it by hand).
+- Status: http://192.168.50.100:18100/tests/2026-11-models/round4/ (redrawn by the runners; `ROUND=round4 python3 status.py ~/workspaces/tests/scaffolding/tests-2026-11-models` here redraws it by hand).
 
 ## Where it stands
 

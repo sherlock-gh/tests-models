@@ -89,7 +89,7 @@ if [ -n "$B_SSH" ] && ! start_server "$B_SSH"; then
     say "adlerbot.sh did not start on $B_SSH (is its own model service stopped?): no second lane"; B_SSH=""; SECOND=""
 fi
 lane() {  # lane server, unless that lane runs
-    capped 60 ssh sherlock "cd ~/$DIR && { p=\$(cat results/$ROUND/$1/runner.lock/pid 2>/dev/null) && kill -0 \$p 2>/dev/null && { echo 'lane $1 runs already'; exit 0; }; true; } && (ROUND=$ROUND LANE=$1 SERVER=$2 SECOND_MODELS='$SECOND' nohup caffeinate -i ./sherlock.sh ~/scaffolding/tests-2026-10-config >> ~/scaffolding/tests-2026-10-config/log.txt 2>&1 < /dev/null &)"
+    capped 60 ssh sherlock "cd ~/$DIR && { p=\$(cat results/$ROUND/$1/runner.lock/pid 2>/dev/null) && kill -0 \$p 2>/dev/null && { echo 'lane $1 runs already'; exit 0; }; true; } && (ROUND=$ROUND LANE=$1 SERVER=$2 SECOND_MODELS='$SECOND' nohup caffeinate -i ./sherlock.sh ~/workspaces/tests/scaffolding/tests-2026-10-config >> ~/workspaces/tests/scaffolding/tests-2026-10-config/log.txt 2>&1 < /dev/null &)"
 }
 lane a 192.168.40.110 && say "lane a: on Adlerbot"
 [ -n "$B_SSH" ] && lane b "$B_ADDR" && say "lane b: on $B_SSH ($B_ADDR)"

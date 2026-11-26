@@ -5,7 +5,7 @@ repo's front page and the site's are one text. Its links to the Pages site point
 and its links to the repo's files go to GitHub. A round's page is listed by adding its link to
 README.md; a round page that README.md doesn't link is reported. For the tests whose files
 publish.sh gathered, it also writes the files to reproduce it at /tests/<test>/files/, each
-viewable and all in one download. Its input is ~/tests-site/kit/, those files at their paths
+viewable and all in one download. Its input is ~/workspaces/tests/tests-site/kit/, those files at their paths
 under tests/, made by publish.sh, which then runs this. The demo server empties ~/demo/www when
 it restarts: run publish.sh again then."""
 import html
@@ -14,7 +14,7 @@ import shutil
 import tarfile
 from pathlib import Path
 
-KIT = Path.home() / "tests-site" / "kit"
+KIT = Path.home() / "workspaces" / "tests" / "tests-site" / "kit"
 WWW = Path.home() / "demo" / "www" / "tests"
 PAGES = "https://sherlock-gh.github.io/tests-models/"
 REPO = "https://github.com/sherlock-gh/tests-models/blob/main/archive/"

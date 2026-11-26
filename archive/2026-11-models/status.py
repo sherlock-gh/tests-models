@@ -483,7 +483,7 @@ tmp.write_text(page)
 tmp.rename(OUT / "index.html")
 
 # The public copy (pages.sh, GitHub Pages): at most every 10 min, in the background, never in the runner's way
-STAMP = Path.home() / "tests-site" / "pages.stamp"
+STAMP = Path.home() / "workspaces" / "tests" / "tests-site" / "pages.stamp"
 if not STAMP.exists() or NOW - STAMP.stat().st_mtime > 600:
     import subprocess
     STAMP.parent.mkdir(exist_ok=True)

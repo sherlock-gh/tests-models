@@ -14,7 +14,7 @@ from pathlib import Path
 T = Path(__file__).resolve().parent
 ROUND = sys.argv[1]
 RES = T / "results" / ROUND
-LOG = Path.home() / "scaffolding/tests-2026-11-models/log.txt"
+LOG = Path.home() / "workspaces/tests/scaffolding/tests-2026-11-models/log.txt"
 # A partial score is a model's result, not an event (most steps end in one); a zero, a step with
 # no score, a machine failure and a lane's end are, as the test may be at fault (17 Nov: waking on
 # every step would have used the owner's weekly Claude plan in a day or two)

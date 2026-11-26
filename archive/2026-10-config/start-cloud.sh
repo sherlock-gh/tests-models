@@ -10,7 +10,7 @@ cd "$(dirname "$0")" || exit 1
 NAME=${1:?usage: start-cloud.sh <name> <round>} ROUND=${2:?usage: start-cloud.sh <name> <round>}
 HOURS=${HOURS:-22-7} WEEK_MAX=${WEEK_MAX:-80}
 grep -q "^$NAME " models.txt || { echo "models.txt has no $NAME"; exit 1; }
-DIR=tests-2026-10-config RUN=scaffolding/tests-2026-10-config-$NAME   # under ~ on Sherlock
+DIR=tests-2026-10-config RUN=workspaces/tests/scaffolding/tests-2026-10-config-$NAME   # under ~ on Sherlock
 PAGE=http://192.168.50.100:18100/tests/2026-10-config/$ROUND/
 capped() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 

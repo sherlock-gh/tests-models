@@ -1,7 +1,7 @@
 # Shared by the test scripts, sourced on Sherlock (this folder is copied to ~/tests-2026-10-config).
 # Sherlock holds no keys: it reaches Adlerbot only on :8080, and asks for a model by requesting
 # /runner/load/<name>, which adlerbot.sh, watching the server's log there, acts on.
-# The round is a Work board run (RUNDIR, ~/scaffolding/<run>): its log is touched while the
+# The round is a Work board run (RUNDIR, ~/workspaces/tests/scaffolding/<run>): its log is touched while the
 # runner is alive and working, so a runner that dies or sticks for 20 min reaches Telegram.
 T="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # A round runs as lanes, one a model server, at once (README, "Run protocol"): lane a on

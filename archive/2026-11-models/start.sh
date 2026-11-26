@@ -16,7 +16,7 @@ cd "$(dirname "$0")" || exit 1
 ROUND=${1:?usage: start.sh <round> [<second host> <its address> <its memory GB>]} B_NAME=${2:-} B_ADDR=${3:-} B_MEM=${4:-}
 [ -z "$B_NAME" ] || [ -n "$B_MEM" ] || { echo "the second host needs its name, address and memory in GB"; exit 1; }
 PLAN=${PLAN:-}; [ -z "$PLAN" ] || [ -d "test2/plans/$PLAN" ] || { echo "PLAN must name a folder in test2/plans"; exit 1; }
-RUNDIR=~/scaffolding/tests-2026-11-models
+RUNDIR=~/workspaces/tests/scaffolding/tests-2026-11-models
 say() { echo "$(date '+%T') $*"; }
 ictl() { perl -e 'alarm 120; exec @ARGV' python3 ~/.local/lib/lab-test-watchdog/current/inferctl/inferctl.py "$@"; }
 

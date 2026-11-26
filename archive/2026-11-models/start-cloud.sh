@@ -13,7 +13,7 @@ NAME=${1:?usage: start-cloud.sh <name> <round>} ROUND=${2:?usage: start-cloud.sh
 WEEK_MAX=${WEEK_MAX:-80} PARTS=${PARTS:-1} PLAN=${PLAN:-} RUNS=${RUNS:-}
 case " $PARTS " in *" python "*|*" swift "*) [ -d "test2/plans/$PLAN" ] || { echo "PLAN must name a folder in test2/plans"; exit 1; } ;; esac
 grep -q "^$NAME " models.txt || { echo "models.txt has no $NAME"; exit 1; }
-RUN=~/scaffolding/tests-2026-11-models-$NAME
+RUN=~/workspaces/tests/scaffolding/tests-2026-11-models-$NAME
 PAGE=http://192.168.50.100:18100/tests/2026-11-models/${ROUND%%-*}/
 for f in results/round*/?/runner.lock/pid; do   # this cloud round running already
     r=${f%%/?/runner.lock/pid}

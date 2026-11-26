@@ -1,7 +1,7 @@
 #!/bin/bash
 # The survivor round, on Sherlock (README, "Run protocol"): one lane of it, LANE=a on Adlerbot or
 # LANE=b on SERVER=<address>; start.sh starts both. sherlock.sh <run folder>, the Work board run
-# ~/scaffolding/tests-2026-10-config, which holds the log. First a preflight: one trivial
+# ~/workspaces/tests/scaffolding/tests-2026-10-config, which holds the log. First a preflight: one trivial
 # milestone on the production model, start to finish, so a broken runner stops before any
 # result is recorded. Then units from the shared queue (lib.sh) until none is left for this lane:
 # Adlerbot's gate of a model (test0/gate.py; lane a), its test 1, its test 2 per language.
@@ -9,7 +9,7 @@
 # on. Finished or stopped, Hermes and the lane's server go back to production.
 # Start adlerbot.sh on each server first.
 set -u
-RUNDIR=${1:?usage: sherlock.sh <run folder under ~/scaffolding>}; mkdir -p "$RUNDIR"
+RUNDIR=${1:?usage: sherlock.sh <run folder under ~/workspaces/tests/scaffolding>}; mkdir -p "$RUNDIR"
 cd "$(dirname "$0")" || exit 1
 source ./lib.sh; source ./test1.sh; source ./test2.sh
 # One runner a lane: two at once share repos, prompts and results (26 Oct). The lock is taken

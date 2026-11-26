@@ -46,7 +46,7 @@ PROFILE="(version 1)
   (literal \"$H/.bash_profile\") (literal \"$H/.bashrc\") (literal \"$H/.profile\")
   (literal \"$H/.zprofile\") (literal \"$H/.zshrc\") (literal \"$H/.zshenv\")
   (subpath \"$H/.config/git\") (subpath \"$H/.config/gh\") (literal \"$H/.gitconfig\") (subpath \"$H/.ssh\")
-  (subpath \"$H/scaffolding\")
+  (subpath \"$H/workspaces/tests/scaffolding\")
   (subpath \"$REPO/.git/hooks\") (literal \"$REPO/.git/config\"))
 (deny file-read-data
   (subpath \"$H/.vscode-server\") (subpath \"$H/.ssh\")

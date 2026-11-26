@@ -1,7 +1,7 @@
 #!/bin/bash
 # A local round of the model tests, on Sherlock (README, "Rounds"): one lane of it, LANE=a on Adlerbot or
 # LANE=b on SERVER=<address>; start.sh starts both. sherlock.sh <run folder>, the Work board run
-# ~/scaffolding/tests-2026-11-models, which holds the log. First a preflight: one trivial
+# ~/workspaces/tests/scaffolding/tests-2026-11-models, which holds the log. First a preflight: one trivial
 # milestone on the production model, start to finish, so a broken runner stops before any
 # result is recorded. Then units from the shared queue (lib.sh) until none is left for this lane:
 # every model's gate (test0/gate.py; lane a), then every model's test 1; without PLAN the lane
@@ -10,7 +10,7 @@
 # Results go to results/<round>/<lane>/ as they come, and after a stop the same command carries
 # on. Finished or stopped, Hermes and the lane's server go back to production.
 set -u
-RUNDIR=${1:?usage: sherlock.sh <run folder under ~/scaffolding>}; mkdir -p "$RUNDIR"
+RUNDIR=${1:?usage: sherlock.sh <run folder under ~/workspaces/tests/scaffolding>}; mkdir -p "$RUNDIR"
 cd "$(dirname "$0")" || exit 1
 source ./lib.sh; source ./test1.sh
 [ -n "${PLAN:-}" ] && source ./test2.sh

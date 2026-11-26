@@ -1,7 +1,7 @@
 # Shared by the test scripts, sourced on Sherlock (this folder is copied to ~/tests-2026-11-models).
 # Sherlock holds no keys to the model hosts: it acts on them only through inferctl (:8090), and
 # Hermes asks them for completions (:8080).
-# The round is a Work board run (RUNDIR, ~/scaffolding/<run>): its log is touched while the
+# The round is a Work board run (RUNDIR, ~/workspaces/tests/scaffolding/<run>): its log is touched while the
 # runner is alive and working, so a runner that dies or sticks for 20 min reaches Telegram.
 T="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # A round runs as lanes, one a model server, at once (README, "Run protocol"): lane a on

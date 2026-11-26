@@ -4,14 +4,14 @@
 # serves at https://sherlock-gh.github.io/tests-models/ once the repo is public (owner, 16 Nov).
 # The branch holds only the built site. publish.sh runs it after each site rebuild, and status.py
 # after a round page's, at most every 10 min. 5 min at most; a failure is logged to
-# ~/tests-site/pages.log and never stops a round. A file matching a secret's pattern is left out.
-SRC=~/demo/www/tests DIR=~/tests-site/pages LOG=~/tests-site/pages.log
+# ~/workspaces/tests/tests-site/pages.log and never stops a round. A file matching a secret's pattern is left out.
+SRC=~/demo/www/tests DIR=~/workspaces/tests/tests-site/pages LOG=~/workspaces/tests/tests-site/pages.log
 REMOTE=https://github.com/sherlock-gh/tests-models.git
 log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
-mkdir -p ~/tests-site
-mkdir ~/tests-site/pages.lock 2>/dev/null || {   # one push at a time; a lock older than 10 min is stale
-    [ -n "$(find ~/tests-site/pages.lock -maxdepth 0 -mmin +10)" ] && rm -rf ~/tests-site/pages.lock && mkdir ~/tests-site/pages.lock || exit 0; }
-trap 'rm -rf ~/tests-site/pages.lock' EXIT
+mkdir -p ~/workspaces/tests/tests-site
+mkdir ~/workspaces/tests/tests-site/pages.lock 2>/dev/null || {   # one push at a time; a lock older than 10 min is stale
+    [ -n "$(find ~/workspaces/tests/tests-site/pages.lock -maxdepth 0 -mmin +10)" ] && rm -rf ~/workspaces/tests/tests-site/pages.lock && mkdir ~/workspaces/tests/tests-site/pages.lock || exit 0; }
+trap 'rm -rf ~/workspaces/tests/tests-site/pages.lock' EXIT
 capped() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 [ -f "$SRC/index.html" ] || { log "not pushed: no site at $SRC (the demo server empties it on restart; run publish.sh)"; exit 0; }
 if [ ! -d "$DIR/.git" ]; then

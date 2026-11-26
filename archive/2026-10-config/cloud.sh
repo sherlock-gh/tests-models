@@ -13,12 +13,12 @@
 # - No turn starts while the plan's weekly use is at WEEK_MAX percent or more (as the last turn
 #   reported it): the round waits for the week to reset, keeping the rest for the owner.
 # Never asks Adlerbot for anything. Started from Dr Watson by start-cloud.sh:
-#   ROUND=<round> nohup caffeinate -i ./cloud.sh <name> ~/scaffolding/tests-2026-10-config-<name>
+#   ROUND=<round> nohup caffeinate -i ./cloud.sh <name> ~/workspaces/tests/scaffolding/tests-2026-10-config-<name>
 # A round of its own, so the blind review (blind.py) sets its complete runs beside the local
 # models'. Results in results/<round>/a/; after a stop, the same command carries on.
 set -u
-NAME=${1:?usage: cloud.sh <name in models.txt> <run folder under ~/scaffolding>}
-RUNDIR=${2:?usage: cloud.sh <name in models.txt> <run folder under ~/scaffolding>}; mkdir -p "$RUNDIR"
+NAME=${1:?usage: cloud.sh <name in models.txt> <run folder under ~/workspaces/tests/scaffolding>}
+RUNDIR=${2:?usage: cloud.sh <name in models.txt> <run folder under ~/workspaces/tests/scaffolding>}; mkdir -p "$RUNDIR"
 cd "$(dirname "$0")" || exit 1
 export ROUND=${ROUND:?ROUND=roundN} LANE=a ROUND_MODELS="$NAME 1 2"   # ROUND_MODELS: the page's rows (status.py)
 HOURS=${HOURS:-22-7} WEEK_MAX=${WEEK_MAX:-80}
