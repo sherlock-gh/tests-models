@@ -6,7 +6,7 @@
 # - The agent reads and writes its own sign-in and state (~/.claude and ~/.claude.json, or
 #   ~/.codex), which hermes-in hides from Hermes; the other agent's stay hidden. Commands it runs
 #   can read them too: its own login, nothing more.
-# - The test itself (~/tests-2026-10-config: the runner, the hidden tests, every model's results)
+# - The test itself (~/workspaces/tests/tests-2026-10-config: the runner, the hidden tests, every model's results)
 #   is unreadable and unwritable, as the README says the hidden tests are. hermes-in doesn't
 #   close it.
 # Codex runs with its own sandbox off (it can't nest inside this one), as Claude Code runs with
@@ -36,7 +36,7 @@ PROFILE="(version 1)
 (allow default)
 (deny file-read-data file-write*
   (require-all (subpath \"$WS\") (require-not (subpath \"$REPO\"))$PARENTS))
-(deny file-read-data file-write* (subpath \"$H/tests-2026-10-config\"))
+(deny file-read-data file-write* (subpath \"$H/workspaces/projects/tests-models/archive/2026-10-config\"))
 (deny file-write*
   (require-all (regex #\"/(site-packages|dist-packages|node_modules)(/|$)\") (require-not (subpath \"$REPO\")))
   (subpath \"$H/.local/bin\") (subpath \"$H/.local/lib\") (subpath \"$H/bin\")

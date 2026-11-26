@@ -1,4 +1,4 @@
-# Shared by the test scripts, sourced on Sherlock (this folder is copied to ~/tests-2026-10-config).
+# Shared by the test scripts, sourced on Sherlock (this folder is copied to ~/workspaces/tests/tests-2026-10-config).
 # Sherlock holds no keys: it reaches Adlerbot only on :8080, and asks for a model by requesting
 # /runner/load/<name>, which adlerbot.sh, watching the server's log there, acts on.
 # The round is a Work board run (RUNDIR, ~/workspaces/tests/scaffolding/<run>): its log is touched while the

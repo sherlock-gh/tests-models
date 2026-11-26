@@ -18,7 +18,7 @@ CARRY1=""   # test 1 runs: not in this repository
 DIR=tests-2026-10-config      # under ~ on each host
 say() { echo "$(date '+%T') $*"; }
 capped() { perl -e 'alarm shift; exec @ARGV' "$@"; }
-sync_to() { capped 600 rsync -a --exclude results/ --exclude why/ --exclude __pycache__/ ./ "$1:$DIR/"; }
+sync_to() { local target=$DIR; [ "$1" != sherlock ] || target=workspaces/tests/$DIR; capped 600 rsync -a --exclude results/ --exclude why/ --exclude __pycache__/ ./ "$1:$target/"; }
 
 say "copying the test to Sherlock, Adlerbot${B_SSH:+ and $B_SSH}"
 sync_to sherlock && sync_to adlerbot || { echo "copy failed: nothing started"; exit 1; }
@@ -52,7 +52,7 @@ fi
 say "on Sherlock: carrying round 4's gate and the blind review's test 1 results over, then the validation (about 20 min, once)"
 capped 3600 ssh sherlock "ROUND=$ROUND PREV=$PREV CARRY0='$CARRY0' CARRY1=$(printf %q "$CARRY1") B_NAME='$B_SSH' bash -s" <<'EOF' || { echo "nothing started: see above"; exit 1; }
 set -u
-cd ~/tests-2026-10-config || exit 1
+cd ~/workspaces/tests/tests-2026-10-config || exit 1
 R=results; S=$R/$ROUND; P=$R/$PREV/a
 mkdir -p $S/claims $S/carried $S/a
 { echo "a Adlerbot"; [ -n "$B_NAME" ] && echo "b $B_NAME"; } > $S/servers
@@ -73,7 +73,7 @@ fi
 EOF
 
 # The previous round's results, the part kept in the repo: each lane's tables, what it carried, and its page as it ended
-mkdir -p rounds/$PREV && capped 300 rsync -am --include='*/' --include='test*.tsv' --exclude='*' "sherlock:$DIR/results/$PREV/" rounds/$PREV/ &&
+mkdir -p rounds/$PREV && capped 300 rsync -am --include='*/' --include='test*.tsv' --exclude='*' "sherlock:workspaces/tests/$DIR/results/$PREV/" rounds/$PREV/ &&
     capped 120 rsync -a "sherlock:demo/www/tests/2026-10-config/$PREV/index.html" rounds/$PREV/ &&
     say "$PREV's results copied to rounds/$PREV/ (to commit)" || say "could not copy $PREV's results here; they stay on Sherlock in results/$PREV"
 
@@ -89,7 +89,7 @@ if [ -n "$B_SSH" ] && ! start_server "$B_SSH"; then
     say "adlerbot.sh did not start on $B_SSH (is its own model service stopped?): no second lane"; B_SSH=""; SECOND=""
 fi
 lane() {  # lane server, unless that lane runs
-    capped 60 ssh sherlock "cd ~/$DIR && { p=\$(cat results/$ROUND/$1/runner.lock/pid 2>/dev/null) && kill -0 \$p 2>/dev/null && { echo 'lane $1 runs already'; exit 0; }; true; } && (ROUND=$ROUND LANE=$1 SERVER=$2 SECOND_MODELS='$SECOND' nohup caffeinate -i ./sherlock.sh ~/workspaces/tests/scaffolding/tests-2026-10-config >> ~/workspaces/tests/scaffolding/tests-2026-10-config/log.txt 2>&1 < /dev/null &)"
+    capped 60 ssh sherlock "cd ~/workspaces/tests/$DIR && { p=\$(cat results/$ROUND/$1/runner.lock/pid 2>/dev/null) && kill -0 \$p 2>/dev/null && { echo 'lane $1 runs already'; exit 0; }; true; } && (ROUND=$ROUND LANE=$1 SERVER=$2 SECOND_MODELS='$SECOND' nohup caffeinate -i ./sherlock.sh ~/workspaces/tests/scaffolding/tests-2026-10-config >> ~/workspaces/tests/scaffolding/tests-2026-10-config/log.txt 2>&1 < /dev/null &)"
 }
 lane a 192.168.40.110 && say "lane a: on Adlerbot"
 [ -n "$B_SSH" ] && lane b "$B_ADDR" && say "lane b: on $B_SSH ($B_ADDR)"

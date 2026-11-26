@@ -1,4 +1,4 @@
-# Shared by the test scripts, sourced on Sherlock (this folder is copied to ~/tests-2026-11-models).
+# Shared by the test scripts, sourced on Sherlock (this folder is copied to ~/workspaces/tests/tests-2026-11-models).
 # Sherlock holds no keys to the model hosts: it acts on them only through inferctl (:8090), and
 # Hermes asks them for completions (:8080).
 # The round is a Work board run (RUNDIR, ~/workspaces/tests/scaffolding/<run>): its log is touched while the

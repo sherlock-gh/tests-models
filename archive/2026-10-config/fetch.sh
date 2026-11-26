@@ -9,7 +9,7 @@
 # committed. Reads the workspaces on Sherlock; changes none.
 set -u
 cd "$(dirname "$0")" || exit 1
-DIR=tests-2026-10-config      # under ~ on Sherlock
+DIR=workspaces/tests/tests-2026-10-config      # under ~ on Sherlock
 INBOX=/private/tmp/claude-502/lab-inbox
 capped() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 
