@@ -15,6 +15,15 @@ from comparison.workboard import WorkBoardChannel
 CONTROLLER = [str(Path.home() / 'scripts-llm/inferctl'), '--token-file',
               str(Path.home() / '.config/inferctl/adlerbot.test.token')]
 REPO = Path(__file__).resolve().parents[1]
+GLIMMER = 'hf.co/ggml-org/Muse-Glimmer-1.5-30B-GGUF:Q4_K_M'
+
+
+def model_engine(model):
+    return 'ollama' if model in (
+        'inkling-2-mini', 'qwen3.8-flash-next:125b-mlx',
+        'qwen4:35b-a3b-nvfp4', GLIMMER) else 'mlx'
+
+
 PROMPT = ('Complete the synthetic workspace protocol using only the two declared tools. '
           'Call bench_read, then write the requested JSON with bench_write. Repeat until '
           'bench_read returns done. Do not invent results or write code. Preserve identifiers exactly.')
@@ -190,18 +199,32 @@ def assess(root, batches, before, after):
             'review': 'provisional; sponsor reviews every exclusion', 'evidence': str(root)}
 
 
+def record_context(root, label, model):
+    from urllib.request import urlopen
+    from comparison.qwen4_shim import UPSTREAM
+    with urlopen(UPSTREAM + '/api/ps', timeout=30) as response:
+        state = json.load(response)
+    dump(root / (label + '.json'), state)
+    resident = next((row for row in state.get('models', [])
+                     if row.get('name') == model or row.get('model') == model), None)
+    if not resident or type(resident.get('context_length')) is not int:
+        raise RuntimeError('Ollama did not report the loaded model context_length')
+    return resident['context_length']
+
+
 def run_gate(root, model, journal, notifier):
     notifier.send('progress', step='before-subject', model=model)
     batches = prepare(root, model)
     runner = Runner(journal)
     began = time.monotonic()
-    engine = 'ollama' if model in ('inkling-2-mini', 'qwen3.8-flash-next:125b-mlx',
-                                 'qwen4:35b-a3b-nvfp4') else 'mlx'
+    engine = model_engine(model)
     controller(root, 'switch', 'switch', '--engine', engine, model)
     load_seconds = time.monotonic() - began
     before = telemetry(root, 'identity-before', model)
     if before['engine'] != engine:
         raise RuntimeError('served engine mismatch')
+    if model == GLIMMER:
+        record_context(root, 'ps-before', model)
     controller(root, 'engine-log-before', 'log', '--lines', '200')
     dump(root / 'watchdog-policy.json', {'inactivity_seconds': 300,
                                         'generation_ceiling': 8192})
@@ -260,6 +283,8 @@ def run_gate(root, model, journal, notifier):
     else:
         runner.outcome(attempt, **monitored, logfile=str(root / 'worker.log'))
         raise RuntimeError(f'worker exited {monitored}; repair before counting the gate')
+    if model == GLIMMER:
+        report['loaded_num_ctx'] = record_context(root, 'ps-after', model)
     dump(root / 'gate-result.json', report)
     journal.append('model', model=model, **report,
                    exclusion=report['gate'] if report['gate'].startswith('out_') else None)
@@ -323,7 +348,7 @@ def run_flash_gate(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('destination', type=Path)
-    parser.add_argument('--subject', choices=(*SUBJECTS, 'qwen4:35b-a3b-nvfp4'),
+    parser.add_argument('--subject', choices=(*SUBJECTS, 'qwen4:35b-a3b-nvfp4', GLIMMER),
                         help='run only this subject; leave the default roster unchanged')
     parser.add_argument('--local-notices', action='store_true',
                         help='initial gates only: confirm notices in a local-only sink')

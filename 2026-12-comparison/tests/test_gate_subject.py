@@ -10,11 +10,12 @@ from comparison import gates
 MODEL = 'qwen4:35b-a3b-nvfp4'
 
 
-def test_subject_cli_forwards_only_qwen4(tmp_path):
-    with patch('sys.argv', ['gates', str(tmp_path), '--local-notices', '--subject', MODEL]), \
+@pytest.mark.parametrize('model', [MODEL, gates.GLIMMER])
+def test_subject_cli_forwards_only_selected_model(tmp_path, model):
+    with patch('sys.argv', ['gates', str(tmp_path), '--local-notices', '--subject', model]), \
             patch.object(gates, 'run_subjects') as run:
         gates.main()
-    assert run.call_args.kwargs == {'subjects': (MODEL,)}
+    assert run.call_args.kwargs == {'subjects': (model,)}
 
 
 def test_selected_subject_leaves_existing_summary_untouched(tmp_path):
@@ -33,8 +34,9 @@ def test_selected_subject_leaves_existing_summary_untouched(tmp_path):
         **existing, MODEL: report}
 
 
-def test_qwen4_uses_ollama(tmp_path):
+@pytest.mark.parametrize('model', [MODEL, gates.GLIMMER])
+def test_selected_model_uses_ollama(tmp_path, model):
     with patch.object(gates, 'controller', side_effect=RuntimeError('stop before loading')) as control:
         with pytest.raises(RuntimeError, match='stop before loading'):
-            gates.run_gate(tmp_path / 'subject', MODEL, Mock(), Mock())
-    assert control.call_args.args[2:] == ('switch', '--engine', 'ollama', MODEL)
+            gates.run_gate(tmp_path / 'subject', model, Mock(), Mock())
+    assert control.call_args.args[2:] == ('switch', '--engine', 'ollama', model)

@@ -265,7 +265,8 @@ class Broker:
             if self.config.get('control'):
                 return dict(fault=True, repaired=False, error=str(exc))
             faults.append('engine: ' + str(exc))
-            engine = 'ollama' if self.config['model'] in ('inkling-2-mini', 'qwen3.8-flash-next:125b-mlx') else 'mlx'
+            from comparison.gates import model_engine
+            engine = model_engine(self.config['model'])
             try:
                 controller(self.recorder.root, 'repetition-repair', 'switch', '--engine', engine, self.config['model'])
                 telemetry(self.recorder.root, 'repetition-health-repaired', self.config['model'])
