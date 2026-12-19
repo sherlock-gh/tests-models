@@ -176,11 +176,8 @@ class Progress:
 
 
 def same_server(before, after):
-    keys = ('model', 'engine', 'pid')
-    if before['engine'] == 'llamacpp':
-        # Remote API exposes no PID; compare stable model metadata and context.
-        keys += ('served_model', 'n_params', 'size', 'ftype', 'loaded_num_ctx', 'base_url')
-    return all(before.get(key) == after.get(key) for key in keys)
+    from comparison.runner import same_served_identity
+    return same_served_identity(before, after)
 
 
 def assess(root, batches, before, after):

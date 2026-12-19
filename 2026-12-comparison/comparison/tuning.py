@@ -23,7 +23,9 @@ import sys
 
 from comparison.isolation import TestFault, Workspace, sandbox_command
 from comparison.runner import (Journal, Notifier, Runner, Watchdog, monitor_process, project,
-                               grade_tuning_submission, grading_summary)
+                               grade_tuning_submission, grading_summary,
+                               same_served_identity, task_reasoning_chars)
+from comparison.routes import GLIMMER
 
 REPO = Path(__file__).resolve().parents[1]
 ARTIFACTS = Path.home() / '.hermes/artifacts/test-comparison'
@@ -90,18 +92,8 @@ def thinking_with_greedy(setup):
     """True for a setup that reasons (thinking on) with greedy decoding (temperature 0).
     Published model guidance rules this pairing out: it loops without end
     (sponsor-ruling-greedy-thinking-20261130.md)."""
-    temperature = ((setup.get('sampling') or {}).get('request_overrides') or {}).get('temperature')
-    if temperature != 0:
-        return False
-    thinking = (setup.get('thinking') or {}).get('request_overrides') or {}
-    extra = thinking.get('extra_body') or {}
-    native = extra.get('think', thinking.get('think'))
-    if native is not None:
-        return native is not False
-    kwargs = extra.get('chat_template_kwargs') or {}
-    if kwargs.get('enable_thinking') is False or thinking.get('reasoning_effort') == 'none':
-        return False
-    return bool(kwargs.get('enable_thinking') or thinking.get('reasoning_effort'))
+    from comparison.runner import reasoning_with_greedy
+    return reasoning_with_greedy(setup)
 
 
 def select_candidate(trials, count, setups=None, require_thinking=False):
@@ -473,12 +465,13 @@ def probe_worker(path):
     runtime = resolve_runtime_provider(requested='adlerbot', target_model=config['model'])
     if runtime.get('source') != 'custom_provider:adlerbot':
         raise TestFault('probe provider is not explicit Adlerbot')
-    from comparison.qwen4_shim import route
+    from comparison.routes import route
     runtime = route(runtime, config['model'])
+    probe_model = runtime.get('served_model', config['model'])
     original = probes.request_body
     probes.request_body = lambda model: {**original(model), **config['probe_overrides']}
     try:
-        samples = probes.run_probes(runtime, config['model'], path.parent)
+        samples = probes.run_probes(runtime, probe_model, path.parent)
         dump(path.parent / 'probe-samples.json', samples)
     finally:
         probes.request_body = original
@@ -570,6 +563,13 @@ class Tuning:
         update_site('tuning', 'blocked' if reason else ('provisional complete' if complete else 'running'),
                     note, model=model, journal=self.journal.path, tuning=self.progress)
 
+    def identity(self, root, name, model):
+        from comparison.gates import telemetry
+        state = telemetry(root, name, model)
+        if model == GLIMMER and state.get('loaded_num_ctx') != 65536:
+            raise TestFault('Glimmer server context must remain 65536')
+        return state
+
     def launch(self, command, root, route, attempt):
         from comparison.gates import Progress, telemetry
         cap_path = root / 'config.json'
@@ -586,8 +586,8 @@ class Tuning:
             raise TestFault('worker launch has no queued attempt')
         def health(_route):
             try:
-                after = telemetry(root, 'stall-health', active['model'])
-                return after['pid'] == active['identity']['pid']
+                after = self.identity(root, 'stall-health', active['model'])
+                return same_served_identity(active['identity'], after)
             except Exception:
                 return False
         monitored = monitor_process(command, REPO, root / 'worker.log', self.runner, attempt,
@@ -603,7 +603,7 @@ class Tuning:
         from comparison.gates import telemetry
         active = self.current
         assert active is not None
-        active['identity'] = telemetry(root, 'identity-before', model)
+        active['identity'] = self.identity(root, 'identity-before', model)
         for phase in ('ready', 'running'):
             self.runner.transition(attempt, phase)
         dump(root / 'config.json', {'model': model, 'probe_overrides': route['probe_overrides'][fingerprint(setup)]})
@@ -616,8 +616,8 @@ class Tuning:
         if len(samples) != 3 or any(s.get('faults') or s.get('done') is not True for s in samples) or any(
                 type(v) not in (int, float) or not math.isfinite(v) or v <= 0 for v in rates):
             raise TestFault('invalid direct candidate speed evidence')
-        after = telemetry(root, 'identity-after', model)
-        if (after['pid'], after['engine']) != (active['identity']['pid'], active['identity']['engine']):
+        after = self.identity(root, 'identity-after', model)
+        if not same_served_identity(active['identity'], after):
             raise TestFault('served process changed during candidate speed probe')
         self.runner.transition(attempt, 'grading')
         self.runner.outcome(attempt, 'pass', samples=samples, evidence=str(root))
@@ -648,15 +648,15 @@ class Tuning:
         active.update(candidate=index, cell=cell, holdout=holdout)
         self.progress[model].update(running=True, setup=setup, note=name)
         from comparison.gates import telemetry
-        before = telemetry(root, 'identity-before', model)
+        before = self.identity(root, 'identity-before', model)
         active['identity'] = before
         self.notice('progress', 'Starting disjoint tuning cell', model=model, candidate=index,
                     cell=cell, holdout=holdout, generation_allowance=budget)
         for phase in ('ready', 'running'):
             self.runner.transition(attempt, phase)
         monitored = self.launch([str(REPO / 'bin/hermes-runtime'), 'comparison.runtime', str(root / 'config.json')], root, route, attempt)
-        after = telemetry(root, 'identity-after', model)
-        if (before['pid'], before['engine']) != (after['pid'], after['engine']):
+        after = self.identity(root, 'identity-after', model)
+        if not same_served_identity(before, after):
             raise TestFault('served identity changed during tuning cell')
         reason = monitored['reason']
         if monitored['reason'] == 'runaway_backstop':
@@ -671,6 +671,11 @@ class Tuning:
         else:
             outcome, tokens = monitored['outcome'], None
         row = dict(active, outcome=outcome, reason=reason, aggregate_tokens=tokens)
+        if model == GLIMMER:
+            row['reasoning_chars'] = task_reasoning_chars(root)
+            if row['reasoning_chars'] <= 0:
+                row.update(outcome='test_fault', reason='missing nonzero task reasoning')
+                outcome, reason = row['outcome'], row['reason']
         row.pop('identity', None)
         state = self.runner.state()['attempts'][attempt]
         if state['state'] != 'provisional':
@@ -719,7 +724,8 @@ class Tuning:
             engine = 'ollama' if model in ('inkling-2-mini', 'qwen3.8-flash-next:125b-mlx', 'qwen4:35b-a3b-nvfp4') else 'mlx'
             subject = self.root / ('subject-' + str(self.subjects.index(model)))
             try:
-                controller(subject, 'retry-switch', 'switch', '--engine', engine, model)
+                if model != GLIMMER:
+                    controller(subject, 'retry-switch', 'switch', '--engine', engine, model)
                 self.retrying = True
                 row = self.safe_trial(model, old['candidate'], old['cell'], setup, route,
                                       {cell: [] for cell in CELLS}, old['holdout'])
@@ -745,7 +751,7 @@ class Tuning:
             if frozen.get('candidate') is not None:
                 held = [r for r in rows if r['holdout'] and r['candidate'] == frozen['candidate']]
                 frozen['holdouts'] = [r['evidence'] for r in held]
-                frozen['status'] = 'frozen' if len(held) == len(CELLS) and all(
+                frozen['status'] = ('selected; not frozen' if model == GLIMMER else 'frozen') if len(held) == len(CELLS) and all(
                     r['outcome'] == 'pass' for r in held) and not any(
                     r['outcome'] == 'test_fault' for r in rows) else 'inconclusive'
             self.progress[model].update(running=False, note=frozen['status'] + '; sponsor review pending')
@@ -761,8 +767,13 @@ class Tuning:
             subject.mkdir()
             self.notice('progress', 'Before loading eligible subject', model=model)
             engine = 'ollama' if model in ('inkling-2-mini', 'qwen3.8-flash-next:125b-mlx', 'qwen4:35b-a3b-nvfp4') else 'mlx'
-            controller(subject, 'switch', 'switch', '--engine', engine, model)
+            if model == GLIMMER:
+                engine = 'llamacpp'
+            else:
+                controller(subject, 'switch', 'switch', '--engine', engine, model)
             identity = telemetry(subject, 'loaded-identity', model)
+            if model == GLIMMER and identity.get('loaded_num_ctx') != 65536:
+                raise TestFault('Glimmer server context must remain 65536')
             if identity['engine'] != engine:
                 raise TestFault('unexpected served engine')
             setups = candidates(route['options'])
@@ -812,17 +823,23 @@ class Tuning:
                 row = self.safe_trial(model, winner, cell, setups[winner], route, completed, True)
                 held.append(row)
             inconclusive = any(row['outcome'] != 'pass' for row in held)
-            status = 'inconclusive' if inconclusive else 'frozen'
+            status = 'inconclusive' if inconclusive else ('selected; not frozen' if model == GLIMMER else 'frozen')
             self.frozen[model] = {'setup': setups[winner], 'candidate': winner,
                                   'status': status,
                                   'holdouts': [row['evidence'] for row in held],
                                   'review': 'provisional; no sponsor adjudication supplied'}
             dump(self.root / 'frozen.json', self.frozen)
             note = (status + '; selected setup kept; failed holdout; sponsor review pending'
-                    if inconclusive else 'frozen; sponsor review pending')
+                    if inconclusive else status + '; sponsor review pending')
             self.progress[model].update(running=False, setup=setups[winner], note=note)
             self.notice('progress', note, model=model, candidate=winner)
         self.retry_faults()
+        if GLIMMER in self.frozen:
+            selected = self.frozen[GLIMMER]
+            if selected.get('status') == 'frozen':
+                selected['status'] = 'selected; not frozen'
+            self.progress[GLIMMER]['note'] = selected['status'] + '; sponsor review pending'
+            dump(self.root / 'frozen.json', self.frozen)
 
     def interrupted(self, reason):
         if self.current:
@@ -890,7 +907,7 @@ def commit_status(text):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest', type=Path)
-    parser.add_argument('--subject', choices=(*ELIGIBLE, 'qwen4:35b-a3b-nvfp4'),
+    parser.add_argument('--subject', choices=(*ELIGIBLE, 'qwen4:35b-a3b-nvfp4', GLIMMER),
                         help='tune only this admitted subject; manifest must match')
     parser.add_argument('--carry-from', type=Path, help='reuse completed trials from an identical manifest')
     parser.add_argument('--artifacts', type=Path)

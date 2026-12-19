@@ -29,6 +29,51 @@ class JournalError(RuntimeError):
     pass
 
 
+def same_served_identity(before, after):
+    """Compare stable identity, never llama.cpp's request-time `created`."""
+    keys = ('model', 'engine', 'pid')
+    if before['engine'] == 'llamacpp':
+        keys += ('served_model', 'loaded_num_ctx', 'base_url')
+        if before.get('raw', {}).get('data') and after.get('raw', {}).get('data'):
+            if before['raw']['data'][0].get('meta') != after['raw']['data'][0].get('meta'):
+                return False
+        else:
+            keys += ('n_params', 'size', 'ftype')
+    return all(before.get(key) == after.get(key) for key in keys)
+
+
+def task_reasoning_chars(root):
+    """Count wire reasoning deltas, not overlapping progress callbacks."""
+    total = 0
+    path = Path(root) / 'events.jsonl'
+    if path.exists():
+        with path.open() as handle:
+            for line in handle:
+                event = json.loads(line)
+                if event.get('kind') != 'stream':
+                    continue
+                for choice in event.get('chunk', {}).get('choices', []):
+                    delta = choice.get('delta') or {}
+                    total += len(delta.get('reasoning_content') or delta.get('reasoning') or '')
+    return total
+
+
+def reasoning_with_greedy(setup):
+    request = (setup.get('sampling') or {}).get('request_overrides') or {}
+    if request.get('temperature') != 0:
+        return False
+    thinking = (setup.get('thinking') or {}).get('request_overrides') or {}
+    extra = thinking.get('extra_body') or {}
+    native = extra.get('think', thinking.get('think'))
+    if native is not None:
+        return native is not False
+    kwargs = extra.get('chat_template_kwargs') or {}
+    effort = kwargs.get('reasoning_effort', thinking.get('reasoning_effort'))
+    if kwargs.get('enable_thinking') is False or effort == 'none':
+        return False
+    return bool(kwargs.get('enable_thinking') or effort)
+
+
 def _encoded(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"),
                       ensure_ascii=False, allow_nan=False).encode("utf-8")
