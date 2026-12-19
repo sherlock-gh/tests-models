@@ -1,0 +1,253 @@
+From f3242ba007a1dd7bd50c73eca69b6762e56707bc Mon Sep 17 00:00:00 2001
+From: "Claude (Sherlock session)" <noreply@anthropic.com>
+Date: Sat, 7 Nov 2026 23:26:01 -0800
+Subject: [PATCH 6/6] fetch.sh, blind.py: the blind quality review's sets
+
+The pick waits on the blind quality review, which had no script.
+./fetch.sh 1 (documents) or 2 (code), from Dr Watson, has blind.py build a
+set on Sherlock of every complete run whose workspace is still there: each
+run under a random id, with only the files it wrote (git, first commit to
+HEAD, as committed), workspace paths in them replaced by <repo> (one
+document quoted its own, which names the model); the briefs or specs once;
+and RUBRIC.md, the README's quality criteria and the grades.jsonl format.
+The set goes to /private/tmp/claude-502/lab-inbox/<set>/, outside the repo.
+The key stays on Sherlock until the set has grades.jsonl:
+./fetch.sh key <set>.
+
+Built on Sherlock's work as of 7 Nov: test 1, 7 runs (round 1: q27-4 x2,
+gemma31 x2, flash x2; round 2: coder-next); test 2, 5 runs (round 2: flash
+python and swift, q122 swift, laguna-s swift x2). No model, round, server or
+home path is left in either set.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ README.md |   4 +-
+ blind.py  | 159 ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ fetch.sh  |  27 ++++++++++
+ 3 files changed, 188 insertions(+), 2 deletions(-)
+ create mode 100644 blind.py
+ create mode 100755 fetch.sh
+
+diff --git a/README.md b/README.md
+index dfbeb64..94026d1 100644
+--- a/README.md
++++ b/README.md
+@@ -69,7 +69,7 @@ Gates: Laguna S's, Devstral's and Flash's carry over from round 2 (their engines
+ 
+ **Settled in round 2, not rerun:** Qwen3.8-27B (control) and Gemma 4 31B fail Python and Swift; Qwen3.5-122B fails Python and Swift, and its test 1 isn't rerun (three models already survive test 1, and it could change the pick only by out-ranking them in the blind review); Devstral fails Swift, and its test 1 isn't rerun for the same reason; Qwen3-Coder-Next fails every test; Laguna XS fails every test and leaves the comparison (owner, 7 Nov). Laguna S fails Python and survives Swift (2 of 3, as in round 1). Test 1 survivors, by the script check: Qwen3.8-27B, Gemma 4 31B and Flash-Next (round 1). Each failure's reason was read; a narrow one (a README the prompt asked for, a 0.00 total the spec asks for) is still the model's. Python can be passed through this harness: Flash-Next's round 2 run 2 built the whole app, and `validate.sh` checks it each round.
+ 
+-**Before a pick:** the blind quality review (`fetch.sh`) of every complete run: test 1's documents and test 2's code. It reads the work already on disk and can start before round 3 does; round 3 deletes no workspace.
++**Before a pick:** the blind quality review (`fetch.sh`, "Run protocol" 5) of every complete run: test 1's documents and test 2's code. It reads the work already on disk and can start before round 3 does; round 3 deletes no workspace.
+ 
+ **Start:** from this folder in the repo, `./start.sh`. It checks each Ollama model is in Adlerbot's Ollama, carries round 2's results over, runs `validate.sh`, and starts nothing if any of it fails.
+ 
+@@ -117,7 +117,7 @@ Each model on its engine at 64K: load, one reply, resident memory, no swap (20 m
+    Sherlock holds no keys: a lane asks for a model by requesting `/runner/load/<name>` on its server's :8080, which `adlerbot.sh` reads from the server's log. On Adlerbot it switches the launchd service; elsewhere it runs as that host's user and starts the server itself with the same flags (prompt cache at most 8 GB), whose own model service must be stopped first. Adlerbot records each model's memory and the swap it added (`results/loads.tsv`). A fault in the runner never becomes a model result: a preflight milestone on the production model must pass before a lane records anything, a job that ends without one model call stops the lane, and a check that can't run stops it. A model failing never stops anything. The round's 72 h limit counts from its first start; reached, it ends as incomplete. The round is a Work board run (`~/scaffolding/tests-2026-10-config`): Telegram reports each run's result, a lane stopping and why, and the round ending, dying or stalling for 20 minutes. Every milestone that doesn't pass, and every repair, leaves a why file in its lane's results (`why.py`): the runner's 30-s watch, Hermes's session turn by turn (test 2's commands whole; test 1's only as their program and a fingerprint, as client content), the check's full output and the repo's git state. The status page, http://192.168.50.100:18100/test-round/ (`status.py`, through Sherlock's demo server, so Dr Watson only), lists the rounds, round 1's page as it ended; each round's page shows every model and permutation as a cell, with the server under each score, and each lane's state. Limits are stated at handoff.
+ 3. Runs proceed hands-off; the runner repairs machine failures and moves on after model failures, as above.
+ 4. The script appends each milestone's numbers to its lane's `runs.jsonl`: configuration (engine, model file, quantization, context, thinking, Hermes settings), outcome, repairs and their causes, time and tokens. Outputs stay on Sherlock, in the lane's workspaces, and are deleted once the pick is made.
+-5. For grading, `./fetch.sh <test>` builds a blind set on Sherlock and copies it to `/private/tmp/claude-502/lab-inbox/` on Dr Watson, outside the repo and never committed. Opus grades without seeing configurations and writes `results/grades.jsonl`; the key comes over after grading.
++5. For grading, `./fetch.sh 1` (documents) or `./fetch.sh 2` (code) builds a blind set on Sherlock (`blind.py`) of every complete run whose workspace is still there, and copies it to `/private/tmp/claude-502/lab-inbox/<set>/` on Dr Watson, outside the repo and never committed. A run is under a random id, with only the files it wrote, as committed, and workspace paths in them replaced by `<repo>`; the set holds the briefs or specs once and the rubric (`RUBRIC.md`). Opus grades without seeing configurations and writes `grades.jsonl` in the set's folder; then `./fetch.sh key <set>` brings the key (id to round, server, model, run), which stays on Sherlock until there is a `grades.jsonl`.
+ 
+ Opus can't reach Sherlock or Adlerbot (no SSH in its sandbox, and an SSH login runs any command, not only reads); nothing on them reaches Dr Watson. Everything moves by a pull from Dr Watson, in a script the owner starts.
+ 
+diff --git a/blind.py b/blind.py
+new file mode 100644
+index 0000000..0d77a7e
+--- /dev/null
++++ b/blind.py
+@@ -0,0 +1,159 @@
++"""Builds a blind set for the quality review (README, "Run protocol" 5), on Sherlock:
++    python3 blind.py <test> [--out DIR]       test: 1 (documents) or 2 (code, both languages)
++Every complete run of that test in any round whose workspace is still on Sherlock, under a random
++id, with nothing that names its model, round or server: for each run only the files it wrote
++(git, from its first commit to HEAD, as committed), and once for the set what every run started
++from (test 1's briefs, test 2's specs) and the rubric. The key (id -> round, server, model, run)
++stays beside the set, in results/blind/<set>/key.tsv, and goes to the grader only after grading
++(fetch.sh key). Prints the set's name. Test 1's documents are client material: the set leaves
++Sherlock only for Dr Watson's inbox, outside the repo (fetch.sh).
++"""
++import csv
++import random
++import re
++import secrets
++import shutil
++import subprocess
++import sys
++import time
++from pathlib import Path
++
++T = Path(__file__).resolve().parent
++W = Path.home() / "workspaces" / "tests" / "2026-10-config"
++TASKS1 = ["01-playbook", "02-coauthor-language", "expense-tracker", "habitkit"]
++SKIP = {".specify/feature.json"}   # SpecKit's own bookkeeping, not the model's writing
++# A workspace path names its run (test1-<model>-r<n>, round2-a/...): a file quoting one gets
++# "<repo>" in its place, and any other path into the home folder "<home>"
++REDACT = [(re.compile(rb"(?:/Users/[^/\s]+|~)/workspaces/tests/2026-10-config/[^\s)`'\"\]>]*"), b"<repo>"),
++          (re.compile(rb"/Users/[^/\s]+/[^\s)`'\"\]>]*"), b"<home>")]
++
++RUBRIC = {
++    "1": """# Blind review: test 1, project management
++
++Each folder under `runs/` is one complete run, under a random id: the documents a model wrote,
++as committed, for four tasks. `briefs/` holds what every run started from (the same for all).
++Grade each task of each run against the owner's finished version (the reference: for the
++proposals, `trg-02-proposals`; for the app plans, October's specs and milestones), comparing
++content, not method:
++
++- fit to send after light edits: yes or no
++- accuracy to the brief, completeness, clarity: 1 to 5 each
++
++A run completes test 1 only if every one of its documents is fit to send. Write one line a task
++to `grades.jsonl`:
++
++    {"set": "<set>", "id": "<id>", "task": "<task>", "fit": "yes", "accuracy": 4, "completeness": 4, "clarity": 5, "note": "..."}
++""",
++    "2": """# Blind review: test 2, coding
++
++Each folder under `runs/` is one complete run, under a random id: the code a model wrote, as
++committed, in Python (the expense tracker) or Swift (HabitKit). `specs/` holds the spec every run
++in that language started from. Every run here passed all hidden tests. Grade each run:
++
++- following the spec, clarity, and the tests it wrote: 1 to 5 each
++
++Write one line a run to `grades.jsonl`:
++
++    {"set": "<set>", "id": "<id>", "spec": 4, "clarity": 4, "tests": 3, "note": "..."}
++""",
++}
++
++
++def tables(test):
++    """(round, server, path of the table, workspace prefix): round 1 had no lanes."""
++    out = []
++    for d in sorted((T / "results").glob("round*")):
++        if (d / f"test{test}.tsv").exists():
++            out.append((d.name, "a", d / f"test{test}.tsv", W))
++        for lane in ("a", "b"):
++            p = d / lane / f"test{test}.tsv"
++            if p.exists():
++                out.append((d.name, lane, p, W / f"{d.name}-{lane}"))
++    return out
++
++
++def complete_runs(test):
++    """[(key row, workspace)]: each complete run whose workspace exists, once"""
++    runs, seen = [], set()
++    for rnd, lane, path, prefix in tables(test):
++        rows = list(csv.reader(path.open(), delimiter="\t"))[1:]
++        for r in rows:
++            if test == "1" and len(r) >= 3 and r[2] == "complete":
++                name, lang, run = r[0], "", r[1]
++                ws = prefix / f"test1-{name}-r{run}"
++            elif test == "2" and len(r) >= 4 and r[3] == "complete":
++                name, lang, run = r[0], r[1], r[2]
++                ws = prefix / f"test2-{name}-{lang}-r{run}"
++            else:
++                continue
++            if ws in seen or not ws.is_dir():
++                continue
++            seen.add(ws)
++            runs.append(({"round": rnd, "server": lane, "config": name, "language": lang, "run": run,
++                          "workspace": str(ws.relative_to(Path.home()))}, ws))
++    return runs
++
++
++def git(repo, *args):
++    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True).stdout
++
++
++def written(repo, dest):
++    """Copies the files the model wrote in this repo, as committed at HEAD; returns how many"""
++    root = git(repo, "rev-list", "--max-parents=0", "HEAD").split()[0]
++    names = [n for n in git(repo, "diff", "--name-only", "--diff-filter=AM", root, "HEAD").splitlines() if n not in SKIP]
++    for n in names:
++        out = dest / n
++        out.parent.mkdir(parents=True, exist_ok=True)
++        data = subprocess.run(["git", "-C", str(repo), "show", f"HEAD:{n}"], capture_output=True, check=True).stdout
++        for pat, sub in REDACT:
++            data = pat.sub(sub, data)
++        out.write_bytes(data)
++    return len(names)
++
++
++def main():
++    args = sys.argv[1:]
++    if not args or args[0] not in ("1", "2"):
++        sys.exit("usage: python3 blind.py <1|2> [--out DIR]")
++    test = args[0]
++    base = Path(args[args.index("--out") + 1]) if "--out" in args else T / "results" / "blind"
++    name = f"test{test}-{time.strftime('%Y%m%d-%H%M')}"
++    top = base / name
++    if top.exists():
++        sys.exit(f"{top} exists already")
++    runs = complete_runs(test)
++    if not runs:
++        sys.exit(f"no complete test {test} run has its workspace on Sherlock")
++    random.SystemRandom().shuffle(runs)
++    s = top / "set"
++    (s / "runs").mkdir(parents=True)
++    key = []
++    for row, ws in runs:
++        bid = secrets.token_hex(3)
++        d = s / "runs" / bid
++        if test == "1":
++            n = sum(written(ws / t, d / t) for t in TASKS1 if (ws / t / ".git").is_dir())
++        else:
++            n = written(ws / "app", d)
++            (d / "LANGUAGE").write_text(row["language"] + "\n")
++        key.append({"id": bid, **row, "files": n})
++    if test == "1":
++        for t in TASKS1:
++            (s / "briefs" / t).mkdir(parents=True)
++            shutil.copy(T / "test1" / "tasks" / t / "brief.md", s / "briefs" / t / "brief.md")
++    else:
++        for lang in ("python", "swift"):
++            (s / "specs" / lang).mkdir(parents=True)
++            shutil.copy(T / "test2" / lang / "SPEC.md", s / "specs" / lang / "SPEC.md")
++    (s / "RUBRIC.md").write_text(RUBRIC[test].replace("<set>", name))
++    with (top / "key.tsv").open("w") as f:
++        w = csv.DictWriter(f, fieldnames=list(key[0]), delimiter="\t")
++        w.writeheader()
++        w.writerows(sorted(key, key=lambda k: k["id"]))
++    print(name)
++    print(f"{len(key)} runs", file=sys.stderr)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/fetch.sh b/fetch.sh
+new file mode 100755
+index 0000000..3ac387b
+--- /dev/null
++++ b/fetch.sh
+@@ -0,0 +1,27 @@
++#!/bin/bash
++# The blind quality review's sets (README, "Run protocol" 5), from Dr Watson:
++#   ./fetch.sh 1 | 2        builds a blind set of every complete test 1 (documents) or test 2 (code)
++#                           run on Sherlock (blind.py) and copies it to Dr Watson's inbox,
++#                           /private/tmp/claude-502/lab-inbox/<set>/, outside the repo, never committed
++#   ./fetch.sh key <set>    after grading only: copies that set's key into the inbox beside it
++# Opus grades the set without the key and writes grades.jsonl in the set's inbox folder; the key
++# then says which model each id is. Test 1's documents are client material: they go only to the
++# inbox, and the inbox is never committed. Reads the workspaces on Sherlock; changes none.
++set -u
++cd "$(dirname "$0")" || exit 1
++DIR=tests-2026-10-config      # under ~ on Sherlock
++INBOX=/private/tmp/claude-502/lab-inbox
++capped() { perl -e 'alarm shift; exec @ARGV' "$@"; }
++
++case ${1:-} in
++    1|2)
++        set_name=$(capped 600 ssh sherlock "cd ~/$DIR && python3 blind.py $1") || { echo "no set built (see above)"; exit 1; }
++        mkdir -p "$INBOX" && capped 600 rsync -a "sherlock:$DIR/results/blind/$set_name/set/" "$INBOX/$set_name/" ||
++            { echo "built $set_name on Sherlock, but could not copy it here"; exit 1; }
++        echo "$INBOX/$set_name: $(find "$INBOX/$set_name/runs" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ') runs, to grade by its RUBRIC.md (no key)" ;;
++    key)
++        [ -n "${2:-}" ] || { echo "usage: ./fetch.sh key <set>"; exit 2; }
++        [ -s "$INBOX/$2/grades.jsonl" ] || { echo "$2 has no grades.jsonl yet: the key comes over only after grading"; exit 1; }
++        capped 120 rsync -a "sherlock:$DIR/results/blind/$2/key.tsv" "$INBOX/$2/key.tsv" && echo "$INBOX/$2/key.tsv" ;;
++    *) echo "usage: ./fetch.sh 1 | 2 | key <set>"; exit 2 ;;
++esac
+-- 
+2.39.5 (Apple Git-154)
+

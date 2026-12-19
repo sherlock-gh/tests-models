@@ -1,0 +1,444 @@
+From f69459841a7fd3697570290d98bc589cfe6c9e34 Mon Sep 17 00:00:00 2001
+From: "Claude (Sherlock session)" <noreply@anthropic.com>
+Date: Sat, 7 Nov 2026 23:23:13 -0800
+Subject: [PATCH 5/6] Round 3: the units a pick could rest on, on Adlerbot
+ alone
+
+models.txt keeps only the units a pick could change: Laguna S test 1 (run 1
+redone after the check fix, run 2 carried), Devstral Python on Adlerbot (are
+round 2's empty replies the server's?), Qwen3-Coder 30B on Ollama (every
+test), and Flash-Next's Python and Swift (the owner's call, 7 Nov). Every
+other model has no tests this round; Laguna XS leaves the comparison.
+
+- lib.sh: round3 by default; a tests column entry may be python or swift
+  alone; a model with no tests isn't gated.
+- test1.sh, status.py: a test 1 run carried from round 2 counts as done and
+  shows as such; the page hides models with no tests.
+- start.sh: round 3 on Adlerbot alone (./start.sh); carries round 2's gates
+  of laguna-s, devstral and flash (engines unchanged) and laguna-s's test 1
+  run 2; deletes no workspace (the blind review reads them); copies round
+  2's tables into rounds/round2.
+- validate.sh: checks against round 2's work (round 1's is gone); quick
+  mode skips Swift.
+- README: the Round 3 section, with each unit's pass condition and the pick
+  it could change.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ README.md   | 28 ++++++++++++++++++++
+ lib.sh      | 13 +++++-----
+ models.txt  | 21 +++++++++------
+ start.sh    | 74 +++++++++++++++++++++++------------------------------
+ status.py   | 42 ++++++++++++++++++++----------
+ test1.sh    |  4 ++-
+ validate.sh | 23 +++++++++--------
+ 7 files changed, 125 insertions(+), 80 deletions(-)
+
+diff --git a/README.md b/README.md
+index b5460c7..dfbeb64 100644
+--- a/README.md
++++ b/README.md
+@@ -45,6 +45,34 @@ A server outage counts as the machine's even when it comes at the time limit. At
+ 
+ **Rounds:** round 1 ran 25–31 Oct. Its failures were read one by one (2 Nov): about half were the test's, not the models' (a hang watch blind to the second server, a committed build cache failing Swift checks, two hidden tests asserting what the spec doesn't say), and those are fixed. Round 2 judges every model left in contention on every test, with results only from the fixed test; each round keeps its own results and page. A result counts only if it came from the fixed harness on a server it watched correctly.
+ 
++## Round 3 (from 8 Nov)
++
++Round 2 (2–7 Nov) was reviewed failure by failure, by Opus and separately by Codex, and the plan reviewed against the guardrails. Most failures were the models' own. Four came from the test or an engine and are fixed, one commit each:
++
++- **Test 1's prompt** said "Follow `.claude/skills/<step>/SKILL.md`". Hermes has skills of its own: Qwen3.5-122B and Devstral asked Hermes for that skill, were told it doesn't exist, and stopped, in all four of their runs. The prompt now says to read the file, an instruction file that isn't a Hermes skill (`test1.sh`).
++- **Test 1's check** failed a concept whose options were all there under a bold title rather than a heading, and a filled spec for the template's own HTML comments, which no reader sees; and it passed a proposal with "[Your Name/Team]" left in. It now reads a line that is all bold as a section title, removes HTML comments first, and catches placeholders of that kind (`test1/check.py`). On every document of rounds 1 and 2 these are the only three verdicts that change; `validate.sh` checks them. Re-scored on the work on disk: Laguna S run 1 passes the step it failed, but a failure ends a run, so it stopped there and is redone; Laguna XS run 1 is moot (dropped); Qwen3-Coder-Next run 1 had already failed (its spec saved under the wrong name).
++- **Invalid tool calls:** when Hermes gave up on Laguna XS's invalid tool calls (a `shell` tool that doesn't exist), the runner took it for a Hermes crash and repaired it, 10 times. It is the model's failure (`lib.sh`, `job`). Round 2 had no other machine faults; no outcome changes.
++- **Qwen3-Coder 30B** failed the gate because MLX-LM's server returned its tool calls as text (the opening `<tool_call>` lost): the engine, not the model. Round 3 runs it on Ollama ("Ollama", above).
++
++**Not changed:** lane b's backstop (none of round 2's 118 lane b milestones reached it); the read fence on the test folder (one run read the checks: Laguna XS round 2 run 1, which read `check.py`, `test1.sh` and a round 1 why file and ran the check on its own research step; its write into the test folder failed. No result rests on it: Laguna XS failed every test and is out of the comparison. If the fence is wanted later, it goes through `hosts/sherlock/setup`); the status page; the records.
++
++**What round 3 runs** (`models.txt`), on Adlerbot alone (`./start.sh`, no second server): each unit, the pick it could change, and its pass condition, set before the run. Survival is as always: 2 of 3 runs complete; run 3 only when runs 1 and 2 differ.
++
++| Unit | Pick it could change | Pass condition |
++| --- | --- | --- |
++| Laguna S 2.1, test 1: run 1 again, run 3 if it completes | Laguna S is the Swift pick; surviving test 1 too would make it one model for documents and Swift | runs 1 and 3 complete; run 2 (round 2: tasks missing two sections) is its own and carries over |
++| Devstral Small 2, Python ×3 | the Python pick, which no model holds | its round 2 runs got four empty replies at M1, on lane b only. If they don't recur here, they were the server's, and these runs replace round 2's; if they do, they are Devstral's and round 2 stands |
++| Qwen3-Coder 30B on Ollama: gate, then test 1, Python and Swift ×3 | the Python and Swift picks (and test 1's) | the gate's 20 calls parse; then 2 of 3 complete per test |
++| Flash-Next, Python and Swift ×3 | the Python and Swift picks; it survives test 1 (round 1, 2 of 2) | 2 of 3 complete per language. The owner's call (7 Nov): fast, and the only model with a complete run in every test. Its round 2 failures were its own (Python: twice it said what it would do and stopped; Swift: a timeout and a streak bug), so this is another chance, not a correction, and stopping after a plan still fails |
++
++Gates: Laguna S's, Devstral's and Flash's carry over from round 2 (their engines are unchanged); Qwen3-Coder 30B's runs again, on its new engine.
++
++**Settled in round 2, not rerun:** Qwen3.8-27B (control) and Gemma 4 31B fail Python and Swift; Qwen3.5-122B fails Python and Swift, and its test 1 isn't rerun (three models already survive test 1, and it could change the pick only by out-ranking them in the blind review); Devstral fails Swift, and its test 1 isn't rerun for the same reason; Qwen3-Coder-Next fails every test; Laguna XS fails every test and leaves the comparison (owner, 7 Nov). Laguna S fails Python and survives Swift (2 of 3, as in round 1). Test 1 survivors, by the script check: Qwen3.8-27B, Gemma 4 31B and Flash-Next (round 1). Each failure's reason was read; a narrow one (a README the prompt asked for, a 0.00 total the spec asks for) is still the model's. Python can be passed through this harness: Flash-Next's round 2 run 2 built the whole app, and `validate.sh` checks it each round.
++
++**Before a pick:** the blind quality review (`fetch.sh`) of every complete run: test 1's documents and test 2's code. It reads the work already on disk and can start before round 3 does; round 3 deletes no workspace.
++
++**Start:** from this folder in the repo, `./start.sh`. It checks each Ollama model is in Adlerbot's Ollama, carries round 2's results over, runs `validate.sh`, and starts nothing if any of it fails.
++
+ ## Test 0: gate
+ 
+ **Fails:** models that don't load, don't fit, whose tool calls don't parse, or that generate under 15 tok/s on Adlerbot (owner, 2 Nov; Qwen3.8-27B 8-bit went out at 11.5). About 3 h.
+diff --git a/lib.sh b/lib.sh
+index 7a5c9a7..7110d7c 100644
+--- a/lib.sh
++++ b/lib.sh
+@@ -7,7 +7,7 @@ T="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ # A round runs as lanes, one a model server, at once (README, "Run protocol"): lane a on
+ # Adlerbot, lane b on SERVER=<address>. Each lane keeps its own results, why files, Hermes
+ # config and workspaces; the round's shared folder holds the work queue and the deadline.
+-ROUND=${ROUND:-round2} LANE=${LANE:-a}; export ROUND
++ROUND=${ROUND:-round3} LANE=${LANE:-a}; export ROUND
+ SHARED="$T/results/$ROUND"; RES="$SHARED/$LANE"; mkdir -p "$RES"
+ USAGE=~/.test-usage/$ROUND-$LANE
+ ROOT=workspaces/tests/2026-10-config/$ROUND-$LANE    # under ~
+@@ -22,7 +22,10 @@ RUNFIX=0                                              # repairs in the current r
+ say() { echo "$(date '+%F %T') [$LANE] $*"; }
+ model_of() { awk -v n="$1" '$1==n{print $2}' "$T/models.txt"; }
+ cache_of() { awk -v n="$1" '$1==n{print $3}' "$T/models.txt"; }
+-listed() { awk -v n="$1" -v t="$2" '$1==n{for(i=5;i<=NF;i++) if($i==t) f=1} END{exit !f}' "$T/models.txt"; }
++parts_of() {  # name: its tests from models.txt's tests column, one a line: 1, python, swift (2 is both)
++    awk -v n="$1" '$1==n{for(i=5;i<=NF;i++) if($i=="2"){print "python"; print "swift"} else print $i}' "$T/models.txt"
++}
++listed() { parts_of "$1" | grep -qx "$2"; }
+ through() { awk -F'\t' -v n="$1" '$1==n && $NF=="yes"{f=1} END{exit !f}' "$SHARED/a/test0.tsv" 2>/dev/null; }   # Adlerbot's gate
+ beat() { touch "$RUNDIR/log.txt"; }
+ event() {  # event step status [note]: one line in the Work board's events.jsonl; the Telegram
+@@ -267,11 +270,9 @@ restore_production() {  # on EXIT: stop this round's jobs; Hermes and Adlerbot b
+ CLAIMS="$SHARED/claims"; mkdir -p "$CLAIMS"
+ units() {  # name part, in order: the gates (lane b's models first), then each model's tests
+     local m all; all=$(awk '!/^#/ && NF{print $1}' "$T/models.txt")
++    all=$(for m in $all; do [ -n "$(parts_of "$m")" ] && echo "$m"; done)   # a model with no tests isn't gated
+     for m in $(for m in $all; do in_second "$m" && echo "$m"; done) $(for m in $all; do in_second "$m" || echo "$m"; done); do echo "$m gate"; done
+-    for m in $all; do
+-        listed "$m" 1 && echo "$m 1"
+-        listed "$m" 2 && { echo "$m python"; echo "$m swift"; }
+-    done
++    for m in $all; do parts_of "$m" | awk -v m="$m" '{print m, $1}'; done
+ }
+ in_second() { case " ${SECOND_MODELS:-} " in *" $1 "*) return 0 ;; esac; return 1; }
+ lane_alive() { local p; p=$(cat "$SHARED/$1/runner.lock/pid" 2>/dev/null) && kill -0 "$p" 2>/dev/null; }
+diff --git a/models.txt b/models.txt
+index a91138a..56be248 100644
+--- a/models.txt
++++ b/models.txt
+@@ -1,13 +1,18 @@
++# Round 3 (README, "Round 3"): only the units a pick could rest on; every other model's round 2
++# results stand (results/round2), and it has no tests here. q27-4 stays: it is production, and the
++# preflight runs on it. Laguna XS left the comparison (owner, 7 Nov: it failed everything).
++# Flash-Next: another chance in Python and Swift (owner, 7 Nov): fast, and the only model with a
++# complete run in every test; its round 1 test 1 (2 of 2) stands.
+ # name        model (Hugging Face id on MLX-LM; a bare name is Ollama)    prompt cache GB  sampling (temp/top-p/top-k, published, thinking off; - = the server's)  tests
+-q27-4         mlx-community/Qwen3.8-27B-4bit                              16  0.7/0.8/20    1 2
+-gemma31       mlx-community/gemma-4-31b-it-4bit                           16  1.0/0.95/64   1 2
+-q122          mlx-community/Qwen3.5-122B-A10B-4bit                        8   0.7/0.8/20    1 2
+-flash         flash-next                                                  0   -             1 2
+-coder-next    mlx-community/Qwen3-Coder-Next-4bit                         16  1.0/0.95/40   1 2
+-laguna-xs     mlx-community/Laguna-XS-2.1-8bit                            16  1.0/1.0/20    1 2
+-laguna-s      TensorFold/Laguna-S-2.1-MLX-4bit                            8   1.0/1.0/20    1 2
++q27-4         mlx-community/Qwen3.8-27B-4bit                              16  0.7/0.8/20
++gemma31       mlx-community/gemma-4-31b-it-4bit                           16  1.0/0.95/64
++q122          mlx-community/Qwen3.5-122B-A10B-4bit                        8   0.7/0.8/20
++flash         flash-next                                                  0   -             2
++coder-next    mlx-community/Qwen3-Coder-Next-4bit                         16  1.0/0.95/40
++laguna-xs     mlx-community/Laguna-XS-2.1-8bit                            16  1.0/1.0/20
++laguna-s      TensorFold/Laguna-S-2.1-MLX-4bit                            8   1.0/1.0/20    1
+ # Round 2 ran it on MLX-LM, whose server passed its Qwen3-Coder tool calls through as text (6 of
+ # 20 parsed). On Ollama, which parses them: qwen3-coder-30b-64k is Ollama's qwen3-coder:30b (its
+ # published sampling, 0.7/0.8/20) with a 64K context, as flash-next has (README, "Ollama").
+ coder30b      qwen3-coder-30b-64k                                         0   -             1 2
+-devstral      mlx-community/Devstral-Small-2-24B-Instruct-2512-4bit       16  0.15/1.0/0    1 2
++devstral      mlx-community/Devstral-Small-2-24B-Instruct-2512-4bit       16  0.15/1.0/0    python
+diff --git a/start.sh b/start.sh
+index 8308aa2..cabaae5 100755
+--- a/start.sh
++++ b/start.sh
+@@ -1,18 +1,21 @@
+ #!/bin/bash
+-# Starts round 2 from Dr Watson (README, "Run protocol"):
+-#   ./start.sh <second server's ssh alias> <its address>      or   ./start.sh   (Adlerbot only)
++# Starts round 3 from Dr Watson (README, "Run protocol" and "Round 3"):
++#   ./start.sh   (Adlerbot only: round 3)      or   ./start.sh <second server's ssh alias> <its address>
+ # In the foreground, about half an hour: copies this folder to Sherlock and the servers; checks
+-# which models the second server holds and has the memory for; files round 1 away and carries
+-# over its settled test 1 results; runs validate.sh. Only if the validation passes: deletes what
+-# round 1 no longer needs, starts adlerbot.sh on each server and a lane on Sherlock for each, and
+-# returns. Nothing after needs the owner: the status page http://192.168.50.100:18100/test-round/
++# which models the second server holds and has the memory for, and that each Ollama model is in
++# Adlerbot's Ollama; carries over the round 2 results round 3 builds on; runs validate.sh. Only if
++# the validation passes: starts adlerbot.sh on each server and a lane on Sherlock for each, and
++# returns. Round 3 deletes no workspace: round 2's complete runs are what the blind review reads. Nothing after needs the owner: the status page http://192.168.50.100:18100/test-round/
+ # shows the round. A second server that holds none of the models gets no lane. Run again on a
+ # running round, it adds what isn't running (a second lane) and leaves what is.
+ set -u
+ cd "$(dirname "$0")" || exit 1
+ B_SSH=${1:-} B_ADDR=${2:-}
+-ROUND=round2
+-CARRY="q27-4 gemma31 flash"   # test 1 settled in round 1, carried over (owner, 2 Nov)
++ROUND=round3 PREV=round2
++# Round 2's results round 3 builds on, from its lane a: the gates of models whose engine is
++# unchanged (laguna-s, devstral, flash; coder30b's changed, so it is gated again), and laguna-s's
++# test 1 run 2, a model failure (its run 1 failed on the check, fixed, and is redone).
++CARRY0="laguna-s devstral flash" CARRY1="laguna-s:2"
+ DIR=tests-2026-10-config      # under ~ on each host
+ say() { echo "$(date '+%T') $*"; }
+ capped() { perl -e 'alarm shift; exec @ARGV' "$@"; }
+@@ -21,8 +24,9 @@ sync_to() { capped 600 rsync -a --exclude results/ --exclude why/ --exclude __py
+ say "copying the test to Sherlock, Adlerbot${B_SSH:+ and $B_SSH}"
+ sync_to sherlock && sync_to adlerbot || { echo "copy failed: nothing started"; exit 1; }
+ if [ -n "$B_SSH" ]; then sync_to "$B_SSH" || { say "could not copy to $B_SSH: no second lane"; B_SSH=""; }; fi
+-# Weights of models dropped from the round, on each server (owner, 2 Nov: Qwen3.8-27B 8-bit, 11.5 tok/s)
+-DROPPED="mlx-community/Qwen3.8-27B-8bit"
++# Weights of models dropped from the round, on each server: none in round 3 (the models round 2
++# settled keep theirs until the owner says)
++DROPPED=""
+ for h in adlerbot $B_SSH; do
+     for m in $DROPPED; do capped 120 ssh "$h" "rm -rf ~/.cache/huggingface/hub/models--${m//\//--}" && say "deleted $m on $h"; done
+ done
+@@ -55,47 +59,33 @@ for m in $(awk '!/^#/ && NF>4 && $2 !~ /\//{print $2}' models.txt); do
+         { echo "Adlerbot's Ollama has no $m (no ~/$f there): see README, \"Ollama\". Nothing started."; exit 1; }
+ done
+ 
+-say "on Sherlock: filing round 1 away, then the validation (about 20 min, once)"
+-capped 3600 ssh sherlock "ROUND=$ROUND CARRY='$CARRY' B_NAME='$B_SSH' bash -s" <<'EOF' || { echo "nothing started: see above"; exit 1; }
++say "on Sherlock: carrying round 2's results over, then the validation (about 20 min, once)"
++capped 3600 ssh sherlock "ROUND=$ROUND PREV=$PREV CARRY0='$CARRY0' CARRY1='$CARRY1' B_NAME='$B_SSH' bash -s" <<'EOF' || { echo "nothing started: see above"; exit 1; }
+ set -u
+ cd ~/tests-2026-10-config || exit 1
+-R=results; S=$R/$ROUND; W=~/workspaces/tests/2026-10-config
+-# Round 1: its results, why files and page, kept as they ended (once)
+-if [ ! -d $R/round1 ] && [ -f $R/test1.tsv ]; then
+-    mkdir -p $R/round1 && for f in $R/*; do [ -f "$f" ] && mv "$f" $R/round1/; done
+-    [ -d why ] && mv why $R/round1/why
+-    P=~/demo/www/test-round; mkdir -p $P/1 && { [ -f $P/index.html ] && mv $P/index.html $P/1/; [ -d $P/why ] && mv $P/why $P/1/; }
+-    echo "round 1 filed under results/round1 and test-round/1/"
+-fi
+-mkdir -p $S/claims $S/carried
++R=results; S=$R/$ROUND; P=$R/$PREV/a
++mkdir -p $S/claims $S/carried $S/a
+ { echo "a Adlerbot"; [ -n "$B_NAME" ] && echo "b $B_NAME"; } > $S/servers
+ if [ ! -f $S/carried/test1.tsv ]; then
+-    awk -F'\t' -v c=" $CARRY " 'NR==1 || index(c, " " $1 " ")' $R/round1/test1.tsv > $S/carried/test1.tsv
+-    for m in $CARRY; do mkdir -p $S/claims/$m-1 && echo carried > $S/claims/$m-1/lane && touch $S/claims/$m-1/done; done
++    head -1 $P/test0.tsv > $S/a/test0.tsv
++    for m in $CARRY0; do
++        awk -F'\t' -v m="$m" '$1==m' $P/test0.tsv | tail -1 >> $S/a/test0.tsv
++        mkdir -p $S/claims/$m-gate && echo a > $S/claims/$m-gate/lane && touch $S/claims/$m-gate/done
++    done
++    head -1 $P/test1.tsv > $S/carried/test1.tsv
++    for c in $CARRY1; do awk -F'\t' -v m="${c%:*}" -v r="${c#*:}" '$1==m && $2==r' $P/test1.tsv | tail -1 >> $S/carried/test1.tsv; done
++    echo "carried from $PREV: the gates of $CARRY0; test 1 $(tail -n +2 $S/carried/test1.tsv | cut -f1-3 | tr '\t\n' ' ,')"
+ fi
+-# Left by earlier starts (2 Nov): lane b's Hermes copy and profile, no longer used
+-rm -rf ~/.hermes-lanes $S/no-lane-b
+-[ -d ~/.hermes/profiles/lane-b ] && { yes | perl -e 'alarm 60; exec @ARGV' zsh -lc 'hermes profile delete lane-b'; } > /dev/null 2>&1; true
+-if [ ! -f $S/validated ]; then   # once: it uses round 1's work, deleted just below
++if [ ! -f $S/validated ]; then   # once: it uses round 2's work
+     ./validate.sh || { echo "VALIDATION FAILED: the checks are wrong, so no model is judged"; exit 1; }
+     date > $S/validated
+ fi
+-# Round 1's work, no longer needed: all but the complete test 1 runs carried over, which the
+-# blind quality review reads; and its usage files (the why files hold what they showed)
+-keep=$(awk -F'\t' -v c=" $CARRY " 'index(c, " " $1 " ") && $3=="complete"{print "test1-" $1 "-r" $2}' $R/round1/test1.tsv)
+-for d in $W/*; do
+-    b=$(basename "$d"); b=${b%.reply.txt}
+-    case " $(echo $keep) " in *" $b "*) continue ;; esac
+-    case $b in round[0-9]*) continue ;; esac
+-    rm -rf "$d"
+-done
+-find ~/.test-usage -maxdepth 1 -type f -delete 2>/dev/null
+-echo "round 1's workspaces deleted, but for: $(echo $keep)"
+ EOF
+ 
+-# Round 1's results, the part kept in the repo: its tables and its page as it ended
+-mkdir -p rounds/round1 && capped 300 rsync -a "sherlock:$DIR/results/round1/test*.tsv" "sherlock:demo/www/test-round/1/index.html" rounds/round1/ &&
+-    say "round 1's results copied to rounds/round1/ (to commit)" || say "could not copy round 1's results here; they stay on Sherlock in results/round1"
++# Round 2's results, the part kept in the repo: each lane's tables, what it carried, and its page as it ended
++mkdir -p rounds/$PREV && capped 300 rsync -a --include='*/' --include='test*.tsv' --exclude='*' "sherlock:$DIR/results/$PREV/a" "sherlock:$DIR/results/$PREV/b" "sherlock:$DIR/results/$PREV/carried" rounds/$PREV/ &&
++    capped 120 rsync -a "sherlock:demo/www/test-round/${PREV#round}/index.html" rounds/$PREV/ &&
++    say "$PREV's results copied to rounds/$PREV/ (to commit)" || say "could not copy $PREV's results here; they stay on Sherlock in results/$PREV"
+ 
+ start_server() {  # ssh alias: adlerbot.sh, unless it runs, then wait (10 min) until it watches for requests
+     capped 660 ssh "$1" "cd ~/$DIR && mkdir -p results && touch results/adlerbot.log && n=\$(wc -c < results/adlerbot.log) &&
+@@ -113,4 +103,4 @@ lane() {  # lane server, unless that lane runs
+ }
+ lane a 192.168.40.110 && say "lane a: on Adlerbot"
+ [ -n "$B_SSH" ] && lane b "$B_ADDR" && say "lane b: on $B_SSH ($B_ADDR)"
+-say "the round runs on its own now: http://192.168.50.100:18100/test-round/2/"
++say "the round runs on its own now: http://192.168.50.100:18100/test-round/${ROUND#round}/"
+diff --git a/status.py b/status.py
+index 934f4c9..8c3e06d 100644
+--- a/status.py
++++ b/status.py
+@@ -15,7 +15,7 @@ import time
+ from pathlib import Path
+ 
+ T = Path(__file__).resolve().parent
+-ROUND = os.environ.get("ROUND", "round2")
++ROUND = os.environ.get("ROUND", "round3")
+ SHARED = T / "results" / ROUND
+ LOG = Path(sys.argv[1]) / "log.txt"
+ WWW = Path.home() / "demo" / "www" / "test-round"
+@@ -36,7 +36,8 @@ def tsv(p):
+     return [l.split("\t") for l in read(p).splitlines()[1:] if l.strip()]
+ 
+ 
+-servers = {"a": "Adlerbot", "carried": "round 1"}
++PREV = f"round {int(ROUND.removeprefix('round')) - 1}"
++servers = {"a": "Adlerbot", "carried": PREV}
+ for l in read(SHARED / "servers").splitlines():
+     if len(l.split()) == 2:
+         servers[l.split()[0]] = l.split()[1]
+@@ -118,12 +119,15 @@ def progress(lane, rid, test):
+ 
+ 
+ def results_of(lane_name, test, lang):
+-    if lane_name == "carried":
+-        return carried
++    """(name, run) -> (result, where): the lane's own, over test 1 runs an earlier round carried in"""
++    old = carried if test == "1" else {}
+     lane = lanes.get(lane_name)
+     if not lane:
+-        return {}
+-    return lane.t1 if test == "1" else {(k[0], k[2]): v for k, v in lane.t2.items() if k[1] == lang}
++        return dict(old)
++    return {**old, **(lane.t1 if test == "1" else {(k[0], k[2]): v for k, v in lane.t2.items() if k[1] == lang})}
++
++
++CARRIED = []   # the runs shown that an earlier round settled
+ 
+ 
+ def run_cell(name, test, lang, r, lane_name):
+@@ -141,8 +145,13 @@ def run_cell(name, test, lang, r, lane_name):
+     got = res.get((name, str(r)))
+     if got:
+         result, where = got
++        old = test == "1" and carried.get((name, str(r))) == got and not (lane and (name, str(r)) in lane.t1)
++        if old:
++            CARRIED.append(rid)
+         if result == "complete":
+-            return cell("ok", "complete")
++            return cell("ok", "complete", f"from {PREV}" if old else "")
++        if old:
++            return cell("bad", "failed", f"at {where}, {PREV}" if where else PREV)
+         link = why_link(lane, rid) if lane else ""
+         if result == "machine-failed":
+             return cell("mach", "machine fault", where, link)
+@@ -158,7 +167,10 @@ models = []
+ for line in (T / "models.txt").read_text().splitlines():
+     c = line.split()
+     if c and not line.startswith("#"):
+-        models.append((c[0], c[1], set(c[4:])))
++        tests = set(c[4:])
++        tests |= {"python", "swift"} if "2" in tests else ({"2"} if tests & {"python", "swift"} else set())
++        if c[4:]:   # a model with no tests this round isn't shown
++            models.append((c[0], c[1], tests))
+ 
+ A = lanes.get("a")
+ rows, counts = [], {"ok": 0, "bad": 0, "mach": 0, "run": 0, "wait": 0}
+@@ -181,19 +193,22 @@ for name, model, tests in models:
+     for test, lang in PARTS:
+         part = "1" if test == "1" else lang
+         lane_name = owner(name, part)
++        here = test in tests and (test == "1" or lang in tests)
+         for r in (1, 2, 3):
+-            if test not in tests:
++            if not here:
+                 tds.append('<td class="na"></td>')
+             elif gate_failed:
+                 tds.append(cell("skip", "not run", "failed the gate"))
+             else:
+                 tds.append(run_cell(name, test, lang, r, lane_name))
+-        if test in tests and not gate_failed:
++        if here and not gate_failed:
+             got = [v[0] for k, v in results_of(lane_name, test, lang).items() if k[0] == name]
+             n = sum(1 for x in got if x == "complete")
+             where = servers.get(lane_name, lane_name)
+             score = f"{n}/{len(got)}" if got else ""
+-            tds.append(f'<td class="score">{score}<small>{html.escape(where)}</small></td>' if lane_name else '<td class="score"></td>')
++            if not lane_name and got:
++                where = PREV
++            tds.append(f'<td class="score">{score}<small>{html.escape(where)}</small></td>' if lane_name or got else '<td class="score"></td>')
+         else:
+             tds.append('<td class="score"></td>')
+     runs = "".join(tds[2:])
+@@ -243,7 +258,8 @@ if deadline:
+     left = deadline - NOW
+     facts.append(f"time limit {time.strftime('%a %d %b %H:%M', time.localtime(deadline))}"
+                  + (f" ({mins(int(left))} left)" if left > 0 else " (reached)"))
+-facts.append(f"{counts['ok']} complete · {counts['bad']} failed · {counts['mach']} machine faults · {counts['wait']} waiting")
++facts.append(f"{counts['ok']} complete · {counts['bad']} failed · {counts['mach']} machine faults · {counts['wait']} waiting"
++             + (f" · {len(CARRIED)} run{'s' if len(CARRIED) != 1 else ''} carried from {PREV}" if CARRIED else ""))
+ 
+ recent = read(LOG).splitlines()[-30:]
+ head = "".join(f'<th colspan="4">{t}</th>' for t in ("Test 1 · project management", "Test 2 · Python", "Test 2 · Swift"))
+@@ -308,7 +324,7 @@ summary {{ cursor:pointer; font-weight:600; margin-top:12px; }}
+ <p><b>Gate.</b> Can the model run here at all? It must load at 64K context without swapping, answer, and make 20 tool calls that parse. A model that fails the gate is tested no further.</p>
+ <p><b>Test 1 · project management.</b> Can the model, working as a Hermes agent, carry planning work through the SpecKit steps? A run is four pieces of work: two proposals and the spec, plan and task list for two small apps. A step passes when its document has every section its template asks for, filled in. Complete means every step passed; the documents are then reviewed blind for quality.</p>
+ <p><b>Test 2 · coding, Python and Swift.</b> Can the model build a whole app, one milestone at a time? In Python it builds an expense tracker in 6 milestones, and in Swift a habit-tracking package in 5. Each milestone must pass hidden tests, which rerun every earlier milestone's tests too. Complete means the whole app was built. The two languages are judged separately.</p>
+-<p><b>Two servers.</b> The round runs on Adlerbot and a second server at once, from one queue. A model's test runs wholly on one server, named under its score; the second server takes a model only if its own gate gives the outcome Adlerbot's gave, and its time limit grows with how much slower it is. Speeds are Adlerbot's, and a model under 15 tok/s is out. Test 1 results of models that had already settled it in round 1 are carried over.</p>
++<p><b>Two servers.</b> The round runs on Adlerbot and a second server at once, from one queue. A model's test runs wholly on one server, named under its score; the second server takes a model only if its own gate gives the outcome Adlerbot's gave, and its time limit grows with how much slower it is. Speeds are Adlerbot's, and a model under 15 tok/s is out. Runs settled in {html.escape(PREV)} are carried over and marked so.</p>
+ <p><b>Reading a cell.</b> Each test runs 3 times per model, and a model survives a test by completing 2 of the 3; run 3 runs only when runs 1 and 2 disagree. The score is complete runs out of runs done. <i>Failed</i> is the model's own failure: its work failed the checks, it stopped without delivering, or it ran out of time; the run ends there. <i>Machine fault</i> means the run broke for a reason that isn't the model's: Hermes crashed or hung, or the model server stopped answering, more often than the runner may repair (2 repairs a step, 4 a run). It doesn't count against the model, and the run is redone once at the end of the test. A failed or faulted cell links to its explanation.</p>
+ </div>
+ <details><summary>Runner log, last lines</summary>
+diff --git a/test1.sh b/test1.sh
+index be6d98c..4b37a2b 100644
+--- a/test1.sh
++++ b/test1.sh
+@@ -45,7 +45,9 @@ t1_run() {  # name run
+     printf '%s\t%s\tcomplete\t\n' "$name" "$2" >> "$TSV1"; run_event "$rid"
+ }
+ 
+-t1_result() { awk -F'\t' -v n="$1" -v r="$2" '$1==n && $2==r{x=$3} END{print x}' "$TSV1"; }
++# A run carried from an earlier round (results/<round>/carried/test1.tsv: round 3 carries laguna-s's
++# run 2, a model failure, and redoes run 1, which failed on the check) counts as done here.
++t1_result() { cat "$SHARED/carried/test1.tsv" "$TSV1" 2>/dev/null | awk -F'\t' -v n="$1" -v r="$2" '$1==n && $2==r{x=$3} END{print x}'; }
+ 
+ test1() {  # name: its runs not yet done; the third only when the first two differ
+     local name=$1 r rerun=""
+diff --git a/validate.sh b/validate.sh
+index 00a8a40..565799f 100755
+--- a/validate.sh
++++ b/validate.sh
+@@ -1,17 +1,20 @@
+ #!/bin/bash
+ # Before a round judges any model, on Sherlock (start.sh runs it): test 2's checks
+ # (test2/check.sh and the hidden tests) and test 1's (test1/check.py) must pass work that is
+-# right and fail work that is wrong, on earlier rounds' own finished work. Prints one line a case; exits 0 when every case gives
++# right and fail work that is wrong, on the previous round's own finished work (round 3: round
++# 2's). Prints one line a case; exits 0 when every case gives
+ # its expected outcome, else 1, and nothing starts. About 20 min, most of it Swift builds.
+ set -u
+ cd "$(dirname "$0")" || exit 1
+-W=workspaces/tests/2026-10-config   # round 1's workspaces, under ~
++W=workspaces/tests/2026-10-config   # the workspaces, under ~: round 2's in round2-a/ and round2-b/
++QUICK=""; [ "${1:-}" = quick ] && QUICK=1   # validate.sh quick: all but Swift (a few seconds)
+ capped() { perl -e 'alarm shift; exec @ARGV' "$@"; }
+ bad=0
+ 
+ case_() {  # expected (pass | fail | either) run-id language milestone why
+     local want=$1 rid=$2 lng=$3 n=$4 h k="" out rc got i
+-    [ -d ~/"$W/$rid/app/.git" ] || { echo "MISSING $rid: round 1's workspace is gone"; bad=1; return; }
++    [ -n "$QUICK" ] && [ "$lng" = swift ] && return
++    [ -d ~/"$W/$rid/app/.git" ] || { echo "MISSING $rid: its workspace is gone"; bad=1; return; }
+     if [ "$lng" = python ]; then
+         h="$PWD/test2/python/hidden"
+         k=$(awk -v n="$n" '!/^#/ && substr($1,2)+0 <= n {for(i=2;i<=NF;i++) printf "%s%s", (k++ ? " or " : ""), $i}' test2/python/milestones.txt)
+@@ -31,13 +34,13 @@ case_() {  # expected (pass | fail | either) run-id language milestone why
+     fi
+ }
+ 
+-case_ pass   test2-q27-4-python-r2      python 6 "whole app; round 1 failed it only on an assertion the spec doesn't make"
+-case_ pass   test2-laguna-s-python-r1   python 6 "the same"
+-case_ fail   test2-flash-python-r1      python 6 "ids change between list() and a reload"
+-case_ pass   test2-q27-4-swift-r2       swift 5 "complete in round 1"
+-case_ pass   test2-laguna-s-swift-r1    swift 5 "complete in round 1"
+-case_ fail   test2-flash-swift-r2       swift 4 "the weekday streak is 4 where the spec gives 0"
+-case_ either test2-coder-next-swift-r1  swift 1 "round 1's check failed it on a committed build cache"
++case_ pass   round2-a/test2-flash-python-r2     python 6 "whole app, complete in round 2"
++case_ fail   round2-a/test2-laguna-s-python-r1  python 6 "the empty home page has no 0.00 total"
++case_ fail   round2-a/test2-gemma31-python-r1   python 2 "--file before the command, where the spec puts it after"
++case_ pass   round2-a/test2-laguna-s-swift-r2   swift 5 "complete in round 2"
++case_ pass   round2-a/test2-q122-swift-r2       swift 5 "complete in round 2"
++case_ fail   round2-a/test2-flash-swift-r3      swift 4 "a missed scheduled day doesn't end the streak"
++
+ t1_case() {  # expected (pass | fail) task-repo step slug why: test 1's check on round 2's documents
+     local want=$1 repo=$2 st=$3 slug=$4 out rc got
+     [ -d ~/"$W/$repo/.git" ] || { echo "MISSING $repo: round 2's workspace is gone"; bad=1; return; }
+-- 
+2.39.5 (Apple Git-154)
+

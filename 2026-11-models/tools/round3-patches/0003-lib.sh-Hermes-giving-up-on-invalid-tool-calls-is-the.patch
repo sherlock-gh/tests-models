@@ -1,0 +1,90 @@
+From bc87ddb7d41d255903e3bb3f2c22805f9b5f53b3 Mon Sep 17 00:00:00 2001
+From: "Claude (Sherlock session)" <noreply@anthropic.com>
+Date: Sat, 7 Nov 2026 23:14:14 -0800
+Subject: [PATCH 3/6] lib.sh: Hermes giving up on invalid tool calls is the
+ model's failure
+
+When Hermes gave up on laguna-xs's invalid tool calls (a "shell" tool that
+doesn't exist), it exited nonzero, and job() took that for a Hermes crash:
+round 2 repaired it 10 times and redid two runs as machine faults. job()
+now reads the job's Hermes session (state.db, read-only): when its last
+reply is Hermes's "Model generated invalid tool call", the job ends as
+invalid, and the milestone fails as the model's. Checked on the real
+laguna-xs session (invalid) and on a normal one (not). No round 2 outcome
+changes: laguna-xs failed every test either way.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ README.md |  4 ++--
+ lib.sh    | 21 ++++++++++++++++++++-
+ 2 files changed, 22 insertions(+), 3 deletions(-)
+
+diff --git a/README.md b/README.md
+index 96a76d5..c1a5552 100644
+--- a/README.md
++++ b/README.md
+@@ -32,10 +32,10 @@ Each piece of work is split into milestones. Each milestone is one Hermes job th
+ | The agent finishes and the milestone's checks pass | Pass | Next milestone |
+ | The agent finishes and the checks fail | Model failure | Run ends |
+ | The check itself can't run (its own error, a clone or temp-folder failure, no tests selected) | Fault in the test | Round stops |
+-| The agent stops without delivering (a reply with no tool call, Hermes' loop guard) | Model failure | Run ends |
++| The agent stops without delivering (a reply with no tool call, Hermes' loop guard, Hermes giving up on the model's invalid tool calls) | Model failure | Run ends |
+ | The milestone's time limit passes while the agent is working | Model failure | Run ends |
+ | The model server crashes or stops answering | Machine failure | Restarts the server, commits any work in progress, resumes the milestone |
+-| Hermes crashes (exits nonzero without finishing its turn, or reports the turn failed), or hangs (no request to the model and no file change for 5 min while the server is healthy) | Machine failure | Restarts Hermes, commits any work in progress, resumes the milestone |
++| Hermes crashes (exits nonzero without finishing its turn, or reports the turn failed, other than on invalid tool calls), or hangs (no request to the model and no file change for 5 min while the server is healthy) | Machine failure | Restarts Hermes, commits any work in progress, resumes the milestone |
+ | A single model request times out | Machine failure | Retries it |
+ 
+ A server outage counts as the machine's even when it comes at the time limit. At most 2 repairs per milestone and 4 per run (a test 1 run's four tasks share the 4). Past that, the run is marked machine-failed, isn't counted, and is rerun once at the end of the test. Every repair is logged with its cause.
+diff --git a/lib.sh b/lib.sh
+index 4029b0f..7a5c9a7 100644
+--- a/lib.sh
++++ b/lib.sh
+@@ -86,7 +86,9 @@ stop_jobs() { local p="$ROOT/${1:-}"; pkill -f "[${p:0:1}]${p:1}"; true; }   # t
+ 
+ job() {  # repo label limit prompt-file: one Hermes job, fenced to the repo and watched. Sets END:
+     # done | timeout | server (not answering) | hang (no request, no file change, 5 min) |
+-    # crash (Hermes says the turn failed, or exited nonzero without recording a completed turn). Long silences while the model is asked are work (a long file
++    # crash (Hermes says the turn failed, or exited nonzero without recording a completed turn) |
++    # invalid (Hermes gave up on the model's invalid tool calls: the model's failure, never a
++    # repair; round 2 repaired laguna-xs's 10 times as crashes). Long silences while the model is asked are work (a long file
+     # written in one go, research): only the time limit ends them (26 Oct: a 10-min "circles"
+     # rule ended working runs). Each 30-s look goes to $USAGE/<label>.trace (why.py).
+     local repo=$1 label=$2 limit=$3 start now pid st s lc lr ch ak rc u=$USAGE/"$2" tr
+@@ -116,9 +118,25 @@ job() {  # repo label limit prompt-file: one Hermes job, fenced to the repo and
+     # usage: 0 a completed turn, 1 a failed one, 2 none or unreadable
+     python3 -c 'import json,sys; u=json.load(open(sys.argv[1])); sys.exit(1 if u.get("failed") else 0 if u.get("completed") else 2)' "$u".json 2>/dev/null
+     case $? in 1) END=crash ;; 2) [ "$rc" != 0 ] && END=crash ;; esac
++    [ "$END" = crash ] && gave_up_on_calls "$4" "$start" && END=invalid
+     echo "$(date +%T)  +$(($(date +%s) - start))s  Hermes exited on its own, status $rc -> $END" >> "$tr"
+ }
+ 
++gave_up_on_calls() {  # prompt-file start: the job's Hermes session ends with Hermes refusing the
++    # model's tool call ("Model generated invalid tool call: <name>")
++    python3 - "$1" "$2" <<'PY'
++import sqlite3, sys, time
++from pathlib import Path
++prompt, start = Path(sys.argv[1]).read_text().strip(), float(sys.argv[2])
++con = sqlite3.connect(f"file:{Path.home() / '.hermes/state.db'}?mode=ro", uri=True)
++sid = next((s for s, c in con.execute("select session_id, content from messages where role='user' and timestamp >= ? "
++            "order by timestamp", (start - 5,)) if (c or "").strip() == prompt), None)
++last = sid and con.execute("select content from messages where session_id=? and role='assistant' order by id desc limit 1",
++                           (sid,)).fetchone()
++sys.exit(0 if last and (last[0] or "").startswith("Model generated invalid tool call") else 1)
++PY
++}
++
+ why() {  # label repo outcome note: writes why/<label>.md (why.py); prints its one-line summary
+     local w; w=$(python3 "$T/why.py" "$1" ~/"$2" "${TMPDIR:-/tmp}/2026-10-config-$LANE.prompt" "$JOB_START" "$(date +%s)" "$3" "$4" 2>&1) ||
+         { echo "why.py failed: $(echo "$w" | tail -1)"; return; }
+@@ -199,6 +217,7 @@ Commit when the step is done."; } > "$pf"
+                             *) stop_round "the check for $rid $m failed to run (exit $crc): $(why "$lab" "$repo" "check fault" "$note"); see why/$lab.md" ;;
+                         esac
+                     fi ;;
++                invalid) out=fail note="Hermes stopped: the model's tool calls were invalid" ;;
+                 *) out=$END note="" ;;
+             esac
+             break
+-- 
+2.39.5 (Apple Git-154)
+

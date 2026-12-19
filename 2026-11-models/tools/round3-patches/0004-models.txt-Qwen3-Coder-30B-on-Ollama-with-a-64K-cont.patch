@@ -1,0 +1,72 @@
+From 526e117797061e5037367380e2303712deae5a1d Mon Sep 17 00:00:00 2001
+From: "Claude (Sherlock session)" <noreply@anthropic.com>
+Date: Sat, 7 Nov 2026 23:14:52 -0800
+Subject: [PATCH 4/6] models.txt: Qwen3-Coder 30B on Ollama, with a 64K context
+
+Round 2 gated Qwen3-Coder 30B on MLX-LM, whose server passed its tool calls
+through as text with the opening <tool_call> lost: 6 of 20 parsed. That was
+the engine, not the model. It now runs on Adlerbot's Ollama, which parses
+them, as qwen3-coder-30b-64k: Ollama's qwen3-coder:30b (Qwen's published
+sampling) with num_ctx 65536, since Ollama's default context is far below
+the 64K Hermes runs at. The owner built it on 7 Nov.
+
+start.sh now checks that each Ollama model in models.txt is in Adlerbot's
+Ollama, by its manifest file (Ollama runs only while it serves). The README
+says how Ollama models are served and set up.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ README.md  | 1 +
+ models.txt | 5 ++++-
+ start.sh   | 9 +++++++++
+ 3 files changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/README.md b/README.md
+index c1a5552..b5460c7 100644
+--- a/README.md
++++ b/README.md
+@@ -18,6 +18,7 @@ Find local configurations that can complete project-management work and real Pyt
+ - **Test bench:** Opus, from Dr Watson, writes the tasks, hidden tests, reference solutions, rubrics and scripts, and grades blind. The owner starts each test with a command Opus gives.
+ - **Control:** Qwen3.8-27B 4-bit on MLX-LM, thinking off, Hermes at 64K: production.
+ - **Settings:** thinking off; each model's published sampling (temperature, top-p, top-k for thinking off, `models.txt`; penalties are applied to no model); Hermes' production settings; context 64K. Until 26 Oct every MLX model ran with Qwen's sampling; the runs of models whose own differs were redone.
++- **Ollama:** a model named without a "/" in `models.txt` is an Ollama model on Adlerbot (account adlerbot): run-mlx starts Ollama (`~/ollama/ollama`, models in `~/.ollama/models`, listening on 127.0.0.1:11434 only) with `~/scripts-llm/ollama-proxy` in front on :8080, which turns thinking off; with an MLX model served, Ollama isn't running. An Ollama model runs with its model file's sampling, penalties included: Qwen3-Coder 30B's is Qwen's published 0.7/0.8/20 with repeat penalty 1.05. Its context is set in the model file, as Ollama's default is far below 64K: `flash-next` (`~/scripts-llm/flash-next.Modelfile`), and `qwen3-coder-30b-64k`, built 7 Nov from `qwen3-coder:30b` with `PARAMETER num_ctx 65536`. Setup: AI-Infra REBUILD.md step A8 and `hosts/adlerbot/README.md`. `start.sh` checks each Ollama model is there.
+ - **Hardware:** Adlerbot, MBP M3 Max 128 GB, 2 TB, GPU limit 120 GB; Sherlock, Intel MBP 16 GB; Dr Watson, M4 24 GB. Adlerbot is dedicated to these tests and they run day and night.
+ - **Data:** what runs produce stays on Sherlock; only numbers come into the repo. Agents never see the repo, hidden tests or rubrics.
+ 
+diff --git a/models.txt b/models.txt
+index 68e6a35..a91138a 100644
+--- a/models.txt
++++ b/models.txt
+@@ -6,5 +6,8 @@ flash         flash-next                                                  0   -
+ coder-next    mlx-community/Qwen3-Coder-Next-4bit                         16  1.0/0.95/40   1 2
+ laguna-xs     mlx-community/Laguna-XS-2.1-8bit                            16  1.0/1.0/20    1 2
+ laguna-s      TensorFold/Laguna-S-2.1-MLX-4bit                            8   1.0/1.0/20    1 2
+-coder30b      mlx-community/Qwen3-Coder-30B-A3B-Instruct-4bit             16  0.7/0.8/20    1 2
++# Round 2 ran it on MLX-LM, whose server passed its Qwen3-Coder tool calls through as text (6 of
++# 20 parsed). On Ollama, which parses them: qwen3-coder-30b-64k is Ollama's qwen3-coder:30b (its
++# published sampling, 0.7/0.8/20) with a 64K context, as flash-next has (README, "Ollama").
++coder30b      qwen3-coder-30b-64k                                         0   -             1 2
+ devstral      mlx-community/Devstral-Small-2-24B-Instruct-2512-4bit       16  0.15/1.0/0    1 2
+diff --git a/start.sh b/start.sh
+index 8557f83..8308aa2 100755
+--- a/start.sh
++++ b/start.sh
+@@ -46,6 +46,15 @@ if [ -n "$B_SSH" ]; then
+     [ -n "$SECOND" ] || B_SSH=""
+ fi
+ 
++# Each Ollama model in models.txt must be in Adlerbot's Ollama, or its gate would fail as if it were
++# the model's failure. Ollama runs there only while it serves one of its models (run-mlx starts
++# it), so the check reads its model folder: <name>:<tag> is manifests/.../library/<name>/<tag>
++for m in $(awk '!/^#/ && NF>4 && $2 !~ /\//{print $2}' models.txt); do
++    f=".ollama/models/manifests/registry.ollama.ai/library/${m%%:*}/$( [ "${m#*:}" = "$m" ] && echo latest || echo "${m#*:}")"
++    capped 60 ssh adlerbot "test -f ~/$f" ||
++        { echo "Adlerbot's Ollama has no $m (no ~/$f there): see README, \"Ollama\". Nothing started."; exit 1; }
++done
++
+ say "on Sherlock: filing round 1 away, then the validation (about 20 min, once)"
+ capped 3600 ssh sherlock "ROUND=$ROUND CARRY='$CARRY' B_NAME='$B_SSH' bash -s" <<'EOF' || { echo "nothing started: see above"; exit 1; }
+ set -u
+-- 
+2.39.5 (Apple Git-154)
+

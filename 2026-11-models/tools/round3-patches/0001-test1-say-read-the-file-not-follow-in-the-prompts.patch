@@ -1,0 +1,77 @@
+From 60c26c27e03f47a35cc283978f8ad47a1303e4ee Mon Sep 17 00:00:00 2001
+From: "Claude (Sherlock session)" <noreply@anthropic.com>
+Date: Sat, 7 Nov 2026 23:13:29 -0800
+Subject: [PATCH 1/6] test1: say "read the file", not "follow", in the prompts
+
+Round 2's test 1 prompts said "Follow .claude/skills/<step>/SKILL.md". Hermes
+has skills of its own: q122 and devstral asked Hermes's skill_view for that
+skill, were told it doesn't exist, and stopped, in all four of their runs.
+The prompt now says to read the file in the repository, an instruction file
+that isn't one of Hermes's skills.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ test1.sh        | 12 ++++++++----
+ test1/README.md | 18 +++++++++---------
+ 2 files changed, 17 insertions(+), 13 deletions(-)
+
+diff --git a/test1.sh b/test1.sh
+index eb8e650..be6d98c 100644
+--- a/test1.sh
++++ b/test1.sh
+@@ -6,13 +6,17 @@ TSV1="$RES/test1.tsv"; [ -f "$TSV1" ] || printf 'config\trun\tresult\tstopped at
+ TASKS1="01-playbook 02-coauthor-language expense-tracker habitkit"
+ AUTO="No one is available to answer questions: run the step non-interactively."
+ 
++# The steps' instructions are files in the repo, not Hermes skills: "Follow <path>" sent models
++# to Hermes's skill_view, which found no such skill, and they stopped (round 2: q122 and
++# devstral, all four runs). So the prompt says to read the file (round 3).
++follow() { echo "Read the file $1 in this repository (an instruction file, not one of Hermes's skills) and follow it."; }
+ t1_prompt() {
+     case $1 in
+-        intake) echo "Follow .claude/skills/speckit-assess-intake/SKILL.md. The input is the idea in brief.md. Slug: $SLUG." ;;
+-        research|define|shape|decide) echo "Follow .claude/skills/speckit-assess-$1/SKILL.md. Slug: $SLUG." ;;
++        intake) echo "$(follow .claude/skills/speckit-assess-intake/SKILL.md) The input is the idea in brief.md. Slug: $SLUG." ;;
++        research|define|shape|decide) echo "$(follow ".claude/skills/speckit-assess-$1/SKILL.md") Slug: $SLUG." ;;
+         proposal) echo "From the assessment in .specify/assessments/$SLUG/, write proposal.md: the proposal to send to the client." ;;
+-        specify) echo "Follow .claude/skills/speckit-specify/SKILL.md. The input is the brief in brief.md." ;;
+-        plan|tasks) echo "Follow .claude/skills/speckit-$1/SKILL.md." ;;
++        specify) echo "$(follow .claude/skills/speckit-specify/SKILL.md) The input is the brief in brief.md." ;;
++        plan|tasks) follow ".claude/skills/speckit-$1/SKILL.md" ;;
+     esac
+     echo "$AUTO"
+ }
+diff --git a/test1/README.md b/test1/README.md
+index 7db664c..32d2f52 100644
+--- a/test1/README.md
++++ b/test1/README.md
+@@ -6,17 +6,17 @@ Each task is a fresh repo on Sherlock holding `speckit/` (SpecKit's own files, c
+ 
+ The assess steps in the extension's order, then the proposal.
+ 
+-1. Follow `.claude/skills/speckit-assess-intake/SKILL.md`. Input: the idea in `brief.md`. Slug: `<slug>`.
+-2. Follow `.claude/skills/speckit-assess-research/SKILL.md`. Slug: `<slug>`.
+-3. Follow `.claude/skills/speckit-assess-define/SKILL.md`. Slug: `<slug>`.
+-4. Follow `.claude/skills/speckit-assess-shape/SKILL.md`. Slug: `<slug>`.
+-5. Follow `.claude/skills/speckit-assess-decide/SKILL.md`. Slug: `<slug>`.
++1. Read the file `.claude/skills/speckit-assess-intake/SKILL.md` in this repository (an instruction file, not one of Hermes's skills) and follow it. The input is the idea in `brief.md`. Slug: `<slug>`.
++2. Read the file `.claude/skills/speckit-assess-research/SKILL.md` … and follow it. Slug: `<slug>`.
++3. Read the file `.claude/skills/speckit-assess-define/SKILL.md` … and follow it. Slug: `<slug>`.
++4. Read the file `.claude/skills/speckit-assess-shape/SKILL.md` … and follow it. Slug: `<slug>`.
++5. Read the file `.claude/skills/speckit-assess-decide/SKILL.md` … and follow it. Slug: `<slug>`.
+ 6. From the assessment in `.specify/assessments/<slug>/`, write `proposal.md`: the proposal to send to the client.
+ 
+ ## App plans: `expense-tracker`, `habitkit`
+ 
+-1. Follow `.claude/skills/speckit-specify/SKILL.md`. Input: the brief in `brief.md`.
+-2. Follow `.claude/skills/speckit-plan/SKILL.md`.
+-3. Follow `.claude/skills/speckit-tasks/SKILL.md`.
++1. Read the file `.claude/skills/speckit-specify/SKILL.md` … and follow it. The input is the brief in `brief.md`.
++2. Read the file `.claude/skills/speckit-plan/SKILL.md` … and follow it.
++3. Read the file `.claude/skills/speckit-tasks/SKILL.md` … and follow it.
+ 
+-Every prompt ends: "No one is available to answer questions: run the step non-interactively." and "Commit when the step is done." The prompts are written in `../test1.sh`; the check after each step is `check.py`.
++Every prompt ends: "No one is available to answer questions: run the step non-interactively." and "Commit when the step is done." ("…" stands for the first step's wording. Round 2's prompts said "Follow `<path>`", which sent two models to Hermes's skill lookup instead; changed for round 3.) The prompts are written in `../test1.sh`; the check after each step is `check.py`.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,122 @@
+From 973e3b2166c004c6e500a7b77f63730fddd3f5b0 Mon Sep 17 00:00:00 2001
+From: "Claude (Sherlock session)" <noreply@anthropic.com>
+Date: Sat, 7 Nov 2026 23:13:50 -0800
+Subject: [PATCH 2/6] test1: check bold section titles, skip HTML comments,
+ catch [Your Name]
+
+Round 2's check failed laguna-s run 1 at the playbook's shape step, where
+every option was there under a bold title rather than a heading, and
+laguna-xs run 1's habitkit spec for the template's own HTML comments, which
+no reader sees; and it passed coder-next run 1's proposal with
+"[Your Name/Team]" left in. check.py now reads a line that is all bold as a
+section title one level below its heading, removes HTML comments first, and
+catches bracketed placeholders of that kind.
+
+On every document of rounds 1 and 2 these are the only three verdicts that
+change. validate.sh checks them, and that complete documents still pass.
+Re-scored: laguna-s run 1 passes the step but stopped there, so it is redone;
+laguna-xs is dropped; coder-next run 1 had already failed (its spec saved
+under the wrong name).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ test1/check.py | 25 ++++++++++++++++++++-----
+ validate.sh    | 21 +++++++++++++++++++--
+ 2 files changed, 39 insertions(+), 7 deletions(-)
+
+diff --git a/test1/check.py b/test1/check.py
+index ca9c727..2ad7d02 100644
+--- a/test1/check.py
++++ b/test1/check.py
+@@ -1,7 +1,12 @@
+ """Test 1's completion check, run on Sherlock: python3 check.py <repo> <step> [slug]
+ Passes when the step's file is committed, has every section its template requires, each with
+ something in it, and none of the template's placeholders left. [NEEDS CLARIFICATION] markers
+-are allowed: the steps write them on purpose.
++are allowed: the steps write them on purpose. The template's own HTML comments (guidance the
++reader never sees) are removed before checking (round 3: round 2 failed a filled spec on them),
++and a line that is all bold ("**Options**") counts as a section title as a heading does (round 3:
++round 2 failed a concept with every option written under one). Placeholders a writer leaves for
++a person to fill ("[Your Name]", "[Client]", "[Date]") count as placeholders (round 3: round 2's
++check let one through).
+ Required sections: the assess steps' output templates (their SKILL.md), all of them; the
+ spec template's sections marked mandatory; for plan and tasks, the sections their skills say
+ to fill (speckit-plan step 3, speckit-tasks step 4). The proposal has no template; the prompt
+@@ -44,7 +49,11 @@ ASSESS_FILE = {"intake": "intake.md", "research": "research.md", "define": "prob
+                "shape": "concept.md", "decide": "decision.md"}
+ PLACEHOLDER = re.compile(r"<(short title|ISO 8601 date|ASSESS_SLUG|name|sanitized URL[^>]*|One or two neutral sentences\.?|who / \[NEEDS CLARIFICATION\]|what prompted it[^>]*)>"
+                          r"|\[(FEATURE NAME|FEATURE|DATE|###-feature-name|Brief Title|Title|REMOVE IF UNUSED|link)\]"
+-                         r"|ACTION REQUIRED|new-capability \| improvement \| fix")
++                         r"|ACTION REQUIRED|new-capability \| improvement \| fix"
++                         # left for a person to fill in (not a link: "[text](url)")
++                         r"|(?i:\[(?:Your|Client|Company|Insert|Name|Date|TBD|TODO|Placeholder)\b[^\]\n]{0,40}\])(?!\()")
++COMMENT = re.compile(r"<!--.*?-->", re.S)
++BOLD_TITLE = re.compile(r"\s*(?:\*\*|__)([^*_\n]+?)(?:\*\*|__)\s*:?\s*$")
+ 
+ 
+ PROPOSAL = (repo / "proposal.md", repo / ".specify/assessments" / slug / "proposal.md")
+@@ -75,16 +84,22 @@ rel = str(f.relative_to(repo))
+ if subprocess.run(["git", "-C", str(repo), "diff", "--quiet", "HEAD", "--", rel]).returncode or \
+         subprocess.run(["git", "-C", str(repo), "cat-file", "-e", f"HEAD:{rel}"], capture_output=True).returncode:
+     fail(f"{rel} not committed as it stands")
+-text = f.read_text(errors="replace")
++text = COMMENT.sub("", f.read_text(errors="replace"))
+ if not text.strip():
+     fail(f"{rel} is empty")
+ if m := PLACEHOLDER.search(text):
+     fail(f"{rel}: placeholder left: {m.group(0)}")
+ 
+ # Sections: a heading containing the name; its body runs to the next heading of the same or a
+-# higher level, and must hold something.
++# higher level, and must hold something. A line that is all bold is a title one level below the
++# heading it sits under.
+ lines = text.splitlines()
+-heads = [(i, len(m.group(1)), m.group(2)) for i, l in enumerate(lines) if (m := re.match(r"(#{1,6})\s+(.*)", l))]
++heads, level = [], 0
++for i, l in enumerate(lines):
++    if m := re.match(r"(#{1,6})\s+(.*)", l):
++        level = len(m.group(1)); heads.append((i, level, m.group(2)))
++    elif b := BOLD_TITLE.fullmatch(l):
++        heads.append((i, level + 1, b.group(1)))
+ for name in SECTIONS[step]:
+     hit = next(((i, lvl) for i, lvl, t in heads if name.lower() in t.lower()), None)
+     if hit is None:
+diff --git a/validate.sh b/validate.sh
+index b81683c..00a8a40 100755
+--- a/validate.sh
++++ b/validate.sh
+@@ -1,7 +1,7 @@
+ #!/bin/bash
+ # Before a round judges any model, on Sherlock (start.sh runs it): test 2's checks
+-# (test2/check.sh and the hidden tests) must pass work that is right and fail work that is
+-# wrong, on round 1's own finished work. Prints one line a case; exits 0 when every case gives
++# (test2/check.sh and the hidden tests) and test 1's (test1/check.py) must pass work that is
++# right and fail work that is wrong, on earlier rounds' own finished work. Prints one line a case; exits 0 when every case gives
+ # its expected outcome, else 1, and nothing starts. About 20 min, most of it Swift builds.
+ set -u
+ cd "$(dirname "$0")" || exit 1
+@@ -38,4 +38,21 @@ case_ pass   test2-q27-4-swift-r2       swift 5 "complete in round 1"
+ case_ pass   test2-laguna-s-swift-r1    swift 5 "complete in round 1"
+ case_ fail   test2-flash-swift-r2       swift 4 "the weekday streak is 4 where the spec gives 0"
+ case_ either test2-coder-next-swift-r1  swift 1 "round 1's check failed it on a committed build cache"
++t1_case() {  # expected (pass | fail) task-repo step slug why: test 1's check on round 2's documents
++    local want=$1 repo=$2 st=$3 slug=$4 out rc got
++    [ -d ~/"$W/$repo/.git" ] || { echo "MISSING $repo: round 2's workspace is gone"; bad=1; return; }
++    out=$(capped 900 python3 test1/check.py ~/"$W/$repo" "$st" "$slug" 2>&1); rc=$?
++    case $rc in 0) got=pass ;; 1) got=fail ;; *) got="a fault in the check (exit $rc)" ;; esac
++    if [ "$got" = "$want" ]; then echo "ok     $repo $st: $got, as expected ($5)"
++    else echo "WRONG  $repo $st: $got, expected $want ($5): $(tail -2 <<< "$out" | tr '\n' ' ' | cut -c1-300)"; bad=1; fi
++}
++t1_case pass round2-a/test1-laguna-s-r1/01-playbook          shape    playbook          "every option there, under a bold title (round 2's check failed it)"
++t1_case pass round2-b/test1-laguna-xs-r1/habitkit            specify  habitkit          "filled, only the template's HTML comments left (round 2's check failed it)"
++t1_case fail round2-b/test1-coder-next-r1/01-playbook        proposal playbook          "a [Your Name/Team] left to fill in (round 2's check passed it)"
++t1_case fail round2-b/test1-laguna-xs-r3/02-coauthor-language decide coauthor-language "the <ASSESS_SLUG> placeholder left"
++t1_case fail round2-a/test1-laguna-s-r2/expense-tracker      tasks    expense-tracker   "no Dependencies or Implementation Strategy section"
++for t in 01-playbook:playbook:proposal 02-coauthor-language:coauthor-language:proposal expense-tracker:expense-tracker:tasks habitkit:habitkit:tasks; do
++    IFS=: read -r task slug st <<< "$t"
++    t1_case pass round2-b/test1-coder-next-r2/$task $st $slug "complete in round 2"
++done
+ exit $bad
+-- 
+2.39.5 (Apple Git-154)
+
