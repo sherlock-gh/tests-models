@@ -9,19 +9,27 @@ from comparison.routes import GLIMMER
 from comparison.tuning import dump
 
 
+@pytest.mark.parametrize('scored', [False, True])
 @pytest.mark.parametrize('fault', ['none', 'test_fault', 'context', 'identity', 'setups'])
 @pytest.mark.parametrize('zero', [False, True])
-def test_glimmer_lifecycle_and_exit_gate(tmp_path, fault, zero):
+def test_glimmer_lifecycle_and_exit_gate(tmp_path, fault, zero, scored):
     root = tmp_path / 'pilot-glimmer-20261219'
     run = root / 'run'
     run.mkdir(parents=True)
-    cells = subject.pilot.selection('pilot', json.loads(subject.pilot.SETUPS.read_text()), subjects=[GLIMMER])
+    cells = subject.pilot.selection('pilot', json.loads(subject.pilot.SETUPS.read_text()),
+                                    subjects=[GLIMMER], scored=scored)
+    count = 96 if scored else 32
+    argv = ['pilot', '--model', GLIMMER, '--prepared']
+    command = ['comparison.pilot', '--subjects', GLIMMER, '--artifacts', str(run)]
+    if scored:
+        argv += ['--scored', '--round', 'pilot', '--artifacts', str(root)]
+        command += ['--scored', '--round', 'pilot']
+    command += ['--prepared']
     dump(run / 'manifest.json', dict(cells=cells))
     frozen = json.loads(subject.pilot.SETUPS.read_text())[GLIMMER]
 
     def cli():
-        assert subject.sys.argv == ['comparison.pilot', '--subjects', GLIMMER,
-                                    '--artifacts', str(run), '--prepared']
+        assert subject.sys.argv == command
         outcomes = []
         for index, cell in enumerate(cells):
             trial = run / f'trial-{index:04}'
@@ -54,7 +62,8 @@ def test_glimmer_lifecycle_and_exit_gate(tmp_path, fault, zero):
             patch.object(subject.pilot, 'main', side_effect=cli), \
             patch.object(subject, 'finish', side_effect=finish), \
             patch.object(subject, 'SmokeShim') as shim, \
-            patch.object(subject.sys, 'argv', ['pilot', '--model', GLIMMER, '--prepared']):
+            patch.object(subject.pilot, 'external', side_effect=lambda path: path), \
+            patch.object(subject.sys, 'argv', argv):
         if fault == 'none':
             subject.main()
         else:
@@ -63,13 +72,13 @@ def test_glimmer_lifecycle_and_exit_gate(tmp_path, fault, zero):
     shim.assert_not_called()
     result = json.loads((root / 'finished.json').read_text())
     assert result['passed'] == (fault == 'none')
-    assert len(result['attempts']) == 32
-    assert len(result['zero_thinking_cells']) == (32 if zero else 0)
+    assert len(result['attempts']) == count
+    assert len(result['zero_thinking_cells']) == (count if zero else 0)
     assert all(row['reasoning_chars'] == (0 if zero else 5) for row in result['attempts'])
-    assert result['scored_started'] is False
+    assert result['scored_started'] == scored
 
 
-def test_glimmer_scored_not_authorized():
+def test_glimmer_scored_requires_round_and_artifacts():
     with patch.object(subject.sys, 'argv', ['pilot', '--model', GLIMMER, '--scored']):
         with pytest.raises(SystemExit):
             subject.main()

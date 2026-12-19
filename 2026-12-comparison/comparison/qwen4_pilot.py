@@ -8,13 +8,14 @@ import sys
 
 from comparison import pilot
 from comparison.routes import GLIMMER, GLIMMER_URL
-from comparison.runner import committed_json, same_served_identity, task_reasoning_chars
+from comparison.runner import committed_json, historical_scored_cells, same_served_identity, task_reasoning_chars
 from comparison.qwen4_smoke import MODEL, SmokeShim, thinking_pilot
 from comparison.tuning import ARTIFACTS, GENERATION_CEILING, REPO, dump, fingerprint
 
 ROOT = ARTIFACTS / 'pilot-qwen4-shim-20261208'
 PRIOR = ARTIFACTS / 'resize1-repeat-pilot-20261130/manifest.json'
 SCORED_PRIORS = {
+    GLIMMER: 'scored-20261202T1858/manifest.json',
     MODEL: 'scored-qwen4-20261207T130652/manifest.json',
     'inkling-2-mini': 'scored-20261202T1858/manifest.json',
     'qwen3.8-flash-next:125b-mlx': 'scored-20261202T1858/manifest.json',
@@ -34,7 +35,6 @@ def preflight(root=None, scored=False, round_id=None, model=MODEL):
     frozen = committed_json(commit, 'results/setups.json', REPO)[model]
     assert setups[model] == frozen and frozen['candidate'] == candidate
     if model == GLIMMER:
-        assert not scored
         assert frozen['route']['base_url'] == GLIMMER_URL
         assert frozen['route']['engine'] == 'llamacpp'
         extra = frozen['setup']['thinking']['request_overrides']['extra_body']
@@ -75,17 +75,18 @@ def preflight(root=None, scored=False, round_id=None, model=MODEL):
         assert 'P: 1911001–1911016; C: 1911101–1911116' in launch_record
         historical = pilot.selection('allocation-check', setups)
     else:
-        raise FileNotFoundError(prior)
+        historical, historical_source = historical_scored_cells(round_id, REPO)
     models = sorted({c['model'] for c in historical})
-    assert model in models or not scored
+    assert model in models or not scored or model == GLIMMER
     assert models and all(actual == [identity(c) for c in historical if c['model'] == subject]
                           for subject in models)
     if scored:
         assert {c['round'] for c in historical} == {round_id}
         assert manifest['round'] == round_id
         assert all(c['round'] == round_id for c in cells)
-        assert frozen['route']['base_url'] == 'http://127.0.0.1:18084/v1'
-        assert frozen['route']['shim'] == 'comparison.qwen4_shim'
+        if model != GLIMMER:
+            assert frozen['route']['base_url'] == 'http://127.0.0.1:18084/v1'
+            assert frozen['route']['shim'] == 'comparison.qwen4_shim'
     for index, cell in enumerate(cells):
         assert cell['setup_hash'] == fingerprint(frozen['setup'])
         trial = root / f'run/trial-{index:04}'
@@ -170,8 +171,6 @@ def main():
     parser.add_argument('--artifacts', type=Path)
     args = parser.parse_args()
     model = args.model
-    if model == GLIMMER and args.scored:
-        parser.error('Glimmer is authorized for pilot only')
     if args.subjects is not None and args.subjects != [model]:
         parser.error('subjects must match the selected model')
     if args.scored and (args.round_id is None or args.artifacts is None):
@@ -204,11 +203,11 @@ def main():
     setup = check()
     candidate = json.loads(before)[model]['candidate']
     if model == GLIMMER:
-        dump(root / 'started.json', dict(pid=os.getpid(), model=model, scored_started=False))
+        dump(root / 'started.json', dict(pid=os.getpid(), model=model, scored_started=args.scored))
         try:
             sys.argv = command + ['--prepared']
             pilot.main()
-            finish(root, False, before)
+            finish(root, args.scored, before)
         except BaseException as exc:
             dump(root / 'error.json', dict(error=f'{type(exc).__name__}: {exc}'))
             raise

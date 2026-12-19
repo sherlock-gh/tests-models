@@ -35,6 +35,18 @@ def committed_json(commit, relative_path, cwd):
         ['git', 'show', f'{commit}:./{relative_path}'], cwd=cwd))
 
 
+def historical_scored_cells(round_id, repo):
+    """Use retained, committed cell evidence when raw manifests were removed."""
+    relative = f'results/round-data-{round_id}.json'
+    evidence = committed_json('HEAD', relative, repo)
+    if evidence['round'] != round_id:
+        raise JournalError('historical scored round mismatch')
+    cells = [record['cell'] for record in evidence['cells'] if not record['cell']['control']]
+    if not cells or any(c['round'] != round_id for c in cells):
+        raise JournalError('missing or inconsistent historical scored cells')
+    return cells, f'git:HEAD:./{relative}'
+
+
 def same_served_identity(before, after):
     """Compare stable identity, never llama.cpp's request-time `created`."""
     keys = ('model', 'engine', 'pid')
