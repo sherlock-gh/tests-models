@@ -35,6 +35,9 @@ if [ "$PAGE" = 1 ]; then
   pgrep -f "http.server 18080" >/dev/null || nohup python3 -m http.server 18080 --bind 0.0.0.0 --directory $(dirname "$R")/docs >> $O/http.log 2>&1 &
   pgrep -f "tc-relay.sh" >/dev/null || nohup $O/tc-relay.sh $B >> $O/relay.log 2>&1 &
 fi
+# The relay's command line keeps the run "alive" on the Work board; stop it on exit so an
+# end event (an owner question included) is seen and alerted.
+trap 'pkill -f "tc-relay.sh"' EXIT
 n=$(ls $O/usage-*.json 2>/dev/null | wc -l | tr -d ' ')
 ev start running "Supervisor started; results http://192.168.50.100:18080/"
 skip=0; [ "$job" = none ] && skip=1   # job "none": a runner is already going; wait for it first

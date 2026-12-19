@@ -90,3 +90,4 @@ What failed while building and running this test, why, and what works. Read this
 - **Only one supervisor at a time.** Several sessions can be open on this repo. Check `pgrep -fl supervise.sh` before starting one.
 - **Never record a decision under someone else's name.** A builder once wrote a "sponsor correction" the sponsor never gave. A decision exists only in a file its owner wrote.
 - **Chained grouping hides clear gaps.** When middle models' spreads overlap both ends, the publisher's group-by-overlap puts every model in one group and its speed-only Rank reads like a score order (coding, shim reruns: KAT ranked 2nd at a median of 9). Report the pairwise gaps that clear both spreads instead.
+- **An owner question must reach the owner.** The supervisor left its board relay running after stopping on a question, so the Work board still showed the run going and no Telegram alert was sent. The supervisor now stops the relay when it exits.
