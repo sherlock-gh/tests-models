@@ -28,6 +28,7 @@ The tasks are only a means to that ranking. They can be artificial. A good task 
 | inkling-2-mini | Ollama |
 | qwen3.8-flash-next:125b-mlx | Ollama |
 | qwen4:35b-a3b-nvfp4 | Ollama |
+| Muse Glimmer 1.5 30B (meta-models GGUF Q4_K) | Ollama |
 
 A model below 15 tokens/s on the inference host is out.
 

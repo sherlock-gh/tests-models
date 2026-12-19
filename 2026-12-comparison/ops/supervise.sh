@@ -9,7 +9,7 @@
 # the same job is rerun after. HOLD file (younger than 2 h) delays each Hermes start.
 # Every external command and timing can be overridden for tests (suptest/run.sh).
 O=$(cd "$(dirname "$0")" && pwd); B="$1"; base="$2"; job="$3"
-R=${R:-$HOME/workspaces/tests/test-comparison}
+R=${R:-$(dirname "$O")}
 A=${A:-$HOME/.hermes/artifacts/test-comparison}
 HERMES=${HERMES:-"$R/bin/hermes-builder -t terminal,file --ignore-rules"}
 SPONSOR=${SPONSOR:-"claude -p --model claude-opus-5-5 --permission-mode acceptEdits --add-dir $O --allowedTools Bash(git:*) Bash(python3:*) Bash(cat:*) Bash(ls:*) Bash(tail:*) Read Write Edit Grep Glob"}
