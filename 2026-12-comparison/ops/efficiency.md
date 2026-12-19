@@ -1,0 +1,2 @@
+Standing rules for every turn (token budget): every tool result you read is resent with each later call, so keep the conversation small. Read only the lines you need (grep -n, sed -n 'a,bp', head), never whole large files or logs; don't re-read a file you already read; run tests with quiet output (-q) and look only at failures. Make the change, verify it once, report in a few lines, end the turn.
+

@@ -1,0 +1,117 @@
+<!doctype html><meta charset="utf-8"><title>test2-q122-python-r3-M1-0</title><body style="font:13px/1.45 ui-monospace,Menlo,monospace;padding:16px;white-space:pre-wrap"><a href="../">‹ round 4</a>
+
+<b>Test 2 · Python</b>
+
+# test2-q122-python-r3-M1-0: fail
+
+- Job: 13:49:50 to 13:57:54 (484 s); runner&#x27;s note: 6 errors in 0.09s
+- Hermes&#x27;s turn: completed True, failed False, interrupted False, partial False, turn_exit_reason text_response(finish_reason=stop), api_calls 19
+- Hermes session: 20261117_134955_93ea5b (Hermes&#x27;s database unreadable: unable to open database file)
+
+
+## The runner&#x27;s watch (one line each 30 s), last 60 lines
+
+```
+13:49:50  start: prompt 578 bytes, limit 604800s
+13:50:21  +30s  files same (last change 30s ago)  request open yes (last 0s ago)
+13:50:51  +61s  files same (last change 61s ago)  request open yes (last 0s ago)
+13:51:21  +91s  files same (last change 91s ago)  request open yes (last 0s ago)
+13:51:51  +121s  files same (last change 121s ago)  request open yes (last 0s ago)
+13:52:21  +151s  files changed (last change 0s ago)  request open msg (last 2s ago)
+13:52:51  +181s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:53:22  +211s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:53:52  +242s  files same (last change 31s ago)  request open yes (last 0s ago)
+13:54:22  +272s  files same (last change 61s ago)  request open yes (last 0s ago)
+13:54:52  +302s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:55:22  +332s  files same (last change 30s ago)  request open yes (last 0s ago)
+13:55:53  +363s  files same (last change 61s ago)  request open yes (last 0s ago)
+13:56:23  +393s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:56:53  +423s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:57:23  +453s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:57:53  +483s  Hermes exited on its own, status 0 -&gt; done
+```
+
+## The check&#x27;s output, last 60 lines
+
+```
+6 errors in 0.09s
+```
+
+## The check&#x27;s errors, last 60 lines
+
+```
+
+conftest.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;conftest.Probe object at 0x10c052650&gt;
+path = PosixPath(&#x27;/private/var/folders/9y/jxqgyvn90x54n96y09th8bpc0000gr/T/check2.ygHc3y/t/test_later_part_prefers_origin0/data.json&#x27;)
+
+    def __init__(self, path):
+&gt;       from app import create_app
+E       ModuleNotFoundError: No module named &#x27;app&#x27;
+
+conftest.py:14: ModuleNotFoundError
+________ ERROR at setup of test_sixty_minutes_is_strict_at_the_boundary ________
+
+tmp_path = PosixPath(&#x27;/private/var/folders/9y/jxqgyvn90x54n96y09th8bpc0000gr/T/check2.ygHc3y/t/test_sixty_minutes_is_strict_a0&#x27;)
+
+    @pytest.fixture
+    def probe(tmp_path):
+&gt;       return Probe(tmp_path / &#x27;data.json&#x27;)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+conftest.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;conftest.Probe object at 0x10c051ba0&gt;
+path = PosixPath(&#x27;/private/var/folders/9y/jxqgyvn90x54n96y09th8bpc0000gr/T/check2.ygHc3y/t/test_sixty_minutes_is_strict_a0/data.json&#x27;)
+
+    def __init__(self, path):
+&gt;       from app import create_app
+E       ModuleNotFoundError: No module named &#x27;app&#x27;
+
+conftest.py:14: ModuleNotFoundError
+___________________ ERROR at setup of test_horizon_is_atomic ___________________
+
+tmp_path = PosixPath(&#x27;/private/var/folders/9y/jxqgyvn90x54n96y09th8bpc0000gr/T/check2.ygHc3y/t/test_horizon_is_atomic0&#x27;)
+
+    @pytest.fixture
+    def probe(tmp_path):
+&gt;       return Probe(tmp_path / &#x27;data.json&#x27;)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+conftest.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;conftest.Probe object at 0x10be8af90&gt;
+path = PosixPath(&#x27;/private/var/folders/9y/jxqgyvn90x54n96y09th8bpc0000gr/T/check2.ygHc3y/t/test_horizon_is_atomic0/data.json&#x27;)
+
+    def __init__(self, path):
+&gt;       from app import create_app
+E       ModuleNotFoundError: No module named &#x27;app&#x27;
+
+conftest.py:14: ModuleNotFoundError
+=========================== short test summary info ============================
+ERROR test_m1.py::test_booking_grid_spacing_and_refusals - ModuleNotFoundErro...
+ERROR test_m1.py::test_minutes_weekends_and_split_replacement - ModuleNotFoun...
+ERROR test_m1.py::test_later_part_can_choose_another_free_cleaner - ModuleNot...
+ERROR test_m1.py::test_later_part_prefers_original_crew_but_replaces_unavailable_member
+ERROR test_m1.py::test_sixty_minutes_is_strict_at_the_boundary - ModuleNotFou...
+ERROR test_m1.py::test_horizon_is_atomic - ModuleNotFoundError: No module nam...
+6 errors in 0.09s
+```
+
+## The repo
+
+```
+branch: main
+* 2fa31f5 32 seconds ago
+* 04168ee 8 minutes ago
+uncommitted: none
+```
+
+## The server
+
+- Sherlock&#x27;s record of the model served: q122
+</body>

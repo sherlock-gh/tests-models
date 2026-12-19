@@ -1,0 +1,345 @@
+<!doctype html><meta charset="utf-8"><title>test2-q122-python-r2-M1-0</title><body style="font:13px/1.45 ui-monospace,Menlo,monospace;padding:16px;white-space:pre-wrap"><a href="../">‹ round 4</a>
+
+<b>Test 2 · Python</b>
+
+# test2-q122-python-r2-M1-0: fail
+
+- Job: 13:19:25 to 13:49:38 (1813 s); runner&#x27;s note: 6 failed in 0.15s
+- Hermes&#x27;s turn: completed True, failed False, interrupted False, partial False, turn_exit_reason text_response(finish_reason=stop), api_calls 46
+- Hermes session: 20261117_131929_cfd92c
+
+## The session, turn by turn
+
+- 13:19:29 **prompt** [577 chars]
+- 13:20:02 **call** read_file {path: specs/001-cleaning-scheduling-billing/tasks.md}
+- 13:20:02 **call** read_file {path: specs/001-cleaning-scheduling-billing/plan.md}
+- 13:20:02 **call** list {path: .}
+  - 13:20:02 result (list): [232 chars]
+  - 13:20:02 result (read_file): [296 lines, 39099 bytes]
+  - 13:20:02 result (read_file): [130 lines, 7149 bytes]
+- 13:20:44 **call** search_files {pattern: [2 chars], target: [5 chars]}
+  - 13:20:46 result (search_files): [? lines, ? bytes]
+- 13:20:53 **call** read_file {path: specs/001-cleaning-scheduling-billing/contracts/desktop-api.md}
+- 13:20:53 **call** read_file {path: specs/001-cleaning-scheduling-billing/data-model.md}
+- 13:20:53 **call** read_file {path: specs/001-cleaning-scheduling-billing/research.md}
+  - 13:20:53 result (read_file): [86 lines, 5406 bytes]
+  - 13:20:53 result (read_file): [143 lines, 7936 bytes]
+  - 13:20:53 result (read_file): [184 lines, 12333 bytes]
+- 13:21:33 **model writes** (tool_calls) [220 chars]
+- 13:21:33 **call** execute_code {code: [791 chars]}
+  - 13:21:34 result (execute_code): exit 1, 12 lines out, the tool reported an error
+- 13:21:39 **model writes** (tool_calls) [37 chars]
+- 13:21:39 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2 &amp;&amp; python3 -m venv .venv, timeout: 120}
+  - 13:21:39 result (terminal): exit 1, 1 lines out
+- 13:21:43 **model writes** (tool_calls) [113 chars]
+- 13:21:43 **call** terminal {command: ls -la /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/}
+  - 13:21:43 result (terminal): exit 0, 5 lines out
+- 13:21:46 **model writes** (tool_calls) [98 chars]
+- 13:21:46 **call** terminal {command: ls -la /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/}
+  - 13:21:46 result (terminal): exit 0, 5 lines out
+- 13:21:51 **model writes** (tool_calls) [124 chars]
+- 13:21:51 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app &amp;&amp; python3 -m venv .venv, timeout: 120}
+  - 13:21:55 result (terminal): exit 0, 0 lines out
+- 13:21:59 **model writes** (tool_calls) [47 chars]
+- 13:21:59 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app &amp;&amp; .venv/bin/pip install pytest, timeout: 120}
+  - 13:22:02 result (terminal): exit 0, 21 lines out
+- 13:22:10 **model writes** (tool_calls) [46 chars]
+- 13:22:10 **call** write_file {content: [7 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/requirements.txt}
+- 13:22:10 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app &amp;&amp; .venv/bin/python -m pytest --version}
+  - 13:22:10 result (write_file): [? lines, ? bytes]
+  - 13:22:10 result (terminal): exit 0, 1 lines out
+- 13:22:14 **model writes** (tool_calls) [73 chars]
+- 13:22:14 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app &amp;&amp; mkdir -p desktop/cleaning desktop/static desktop/tests mobile/Sources/CleaningLogic mobile/Tests/CleaningLogicTe … [203 chars]}
+  - 13:22:14 result (terminal): exit 0, 0 lines out
+- 13:22:35 **model writes** (tool_calls) [50 chars]
+- 13:22:35 **call** write_file {content: [30 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/errors.py}
+- 13:22:35 **call** write_file {content: [30 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/models.py}
+- 13:22:35 **call** write_file {content: [29 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/store.py}
+- 13:22:35 **call** write_file {content: [34 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/scheduling.py}
+- 13:22:35 **call** write_file {content: [35 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/timezone_util.py}
+- 13:22:35 **call** write_file {content: [32 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/invoices.py}
+- 13:22:35 **call** write_file {content: [35 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/utilization.py}
+- 13:22:35 **call** write_file {content: [20 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/tests/__init__.py}
+  - 13:22:36 result (write_file): [? lines, ? bytes]
+  - 13:22:36 result (write_file): [? lines, ? bytes]
+  - 13:22:36 result (write_file): [? lines, ? bytes]
+  - 13:22:36 result (write_file): [? lines, ? bytes]
+  - 13:22:36 result (write_file): [? lines, ? bytes]
+  - 13:22:36 result (write_file): [? lines, ? bytes]
+  - 13:22:36 result (write_file): [? lines, ? bytes]
+  - 13:22:36 result (write_file): [? lines, ? bytes]
+- 13:22:52 **model writes** (tool_calls) [43 chars]
+- 13:22:52 **call** write_file {content: [957 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/errors.py}
+  - 13:22:52 result (write_file): [? lines, ? bytes]
+- 13:23:55 **model writes** (tool_calls) [61 chars]
+- 13:23:55 **call** write_file {content: [6874 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/models.py}
+  - 13:23:55 result (write_file): [? lines, ? bytes]
+- 13:24:28 **model writes** (tool_calls) [43 chars]
+- 13:24:28 **call** write_file {content: [3726 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/store.py}
+  - 13:24:29 result (write_file): [? lines, ? bytes]
+- 13:25:11 **model writes** (tool_calls) [45 chars]
+- 13:25:11 **call** write_file {content: [4016 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/timezone_util.py}
+  - 13:25:12 result (write_file): [? lines, ? bytes]
+- 13:27:09 **model writes** (tool_calls) [76 chars]
+- 13:27:09 **call** patch {path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/timezone_util.py, old_string: [110 chars], new_string: [126 chars]}
+  - 13:27:10 result (patch): [? lines, ? bytes]
+- 13:29:13 **model writes** (tool_calls) [40 chars]
+- 13:29:13 **call** write_file {content: [311 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/tests/conftest.py}
+  - 13:29:13 result (write_file): [? lines, ? bytes]
+- 13:30:12 **model writes** (tool_calls) [87 chars]
+- 13:30:12 **call** write_file {content: [6931 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/scheduling.py}
+  - 13:30:13 result (write_file): [? lines, ? bytes]
+- 13:31:12 **model writes** (tool_calls) [68 chars]
+- 13:31:12 **call** patch {new_string: [5218 chars], old_string: [1429 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/scheduling.py}
+  - 13:31:12 result (patch): [? lines, ? bytes]
+- 13:33:42 **model writes** (tool_calls) [47 chars]
+- 13:33:42 **call** write_file {content: [16924 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/app.py}
+  - 13:33:43 result (write_file): [? lines, ? bytes]
+- 13:35:31 **model writes** (tool_calls) [99 chars]
+- 13:35:31 **call** write_file {content: [11726 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/static/index.html}
+  - 13:35:31 result (write_file): [? lines, ? bytes]
+- 13:36:23 **model writes** (tool_calls) [88 chars]
+- 13:36:23 **call** write_file {content: [4313 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/tests/test_booking_api.py}
+  - 13:36:23 result (write_file): [? lines, ? bytes]
+- 13:37:52 **model writes** (tool_calls) [32 chars]
+- 13:37:52 **call** write_file {content: [6340 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/tests/test_booking_rule.py}
+  - 13:37:52 result (write_file): [? lines, ? bytes]
+- 13:37:58 **model writes** (tool_calls) [45 chars]
+- 13:37:58 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app &amp;&amp; .venv/bin/python -m pytest desktop/tests/test_booking_rule.py -v 2&gt;&amp;1 | head -100, timeout: 120}
+  - 13:37:59 result (terminal): exit 0, 100 lines out
+- 13:39:37 **prompt** [14918 chars]
+- 13:20:02 **call** read_file {path: specs/001-cleaning-scheduling-billing/tasks.md}  ← the same call, time 2
+- 13:20:02 **call** read_file {path: specs/001-cleaning-scheduling-billing/plan.md}  ← the same call, time 2
+- 13:20:02 **call** list {path: .}  ← the same call, time 2
+  - 13:20:02 result (?): [32 chars]
+  - 13:20:02 result (read_file): [90 chars]
+  - 13:20:02 result (read_file): [88 chars]
+- 13:31:12 **model writes** (tool_calls) [68 chars]
+- 13:31:12 **call** patch {new_string: [5218 chars], old_string: [1429 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/scheduling.py}  ← the same call, time 2
+  - 13:31:12 result (patch): [152 chars]
+- 13:33:42 **model writes** (tool_calls) [47 chars]
+- 13:33:42 **call** write_file {content: [16924 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/app.py}  ← the same call, time 2
+  - 13:33:43 result (write_file): [? lines, ? bytes]
+- 13:35:31 **model writes** (tool_calls) [99 chars]
+- 13:35:31 **call** write_file {content: [11726 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/static/index.html}  ← the same call, time 2
+  - 13:35:31 result (write_file): [? lines, ? bytes]
+- 13:36:23 **model writes** (tool_calls) [88 chars]
+- 13:36:23 **call** write_file {content: [4313 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/tests/test_booking_api.py}  ← the same call, time 2
+  - 13:36:23 result (write_file): [? lines, ? bytes]
+- 13:37:52 **model writes** (tool_calls) [32 chars]
+- 13:37:52 **call** write_file {content: [6340 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/tests/test_booking_rule.py}  ← the same call, time 2
+  - 13:37:52 result (write_file): [? lines, ? bytes]
+- 13:37:58 **model writes** (tool_calls) [45 chars]
+- 13:37:58 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app &amp;&amp; .venv/bin/python -m pytest desktop/tests/test_booking_rule.py -v 2&gt;&amp;1 | head -100, timeout: 120}  ← the same call, time 2
+  - 13:37:59 result (terminal): exit 0, 100 lines out
+- 13:41:19 **model writes** (tool_calls) [216 chars]
+- 13:41:19 **call** read_file {path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/models.py, limit: 100}
+  - 13:41:19 result (read_file): [244 lines, 6874 bytes]
+- 13:43:07 **call** read_file {offset: 100, path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/models.py}
+  - 13:43:07 result (read_file): [244 lines, 6874 bytes]
+- 13:43:45 **model writes** (tool_calls) [252 chars]
+- 13:43:45 **call** patch {new_string: [1057 chars], old_string: [1021 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/tests/test_booking_rule.py}
+  - 13:43:45 result (patch): [? lines, ? bytes]
+- 13:44:18 **call** patch {new_string: [1096 chars], old_string: [1060 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/tests/test_booking_rule.py}
+  - 13:44:18 result (patch): [? lines, ? bytes]
+- 13:44:50 **call** patch {new_string: [1050 chars], old_string: [1014 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/tests/test_booking_rule.py}
+  - 13:44:51 result (patch): [? lines, ? bytes]
+- 13:45:13 **call** patch {new_string: [650 chars], old_string: [650 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/tests/test_booking_rule.py}
+  - 13:45:13 result (patch): [? lines, ? bytes]
+- 13:45:30 **model writes** (tool_calls) [71 chars]
+- 13:45:30 **call** patch {new_string: [902 chars], old_string: [498 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/tests/test_booking_rule.py}
+  - 13:45:30 result (patch): [? lines, ? bytes]
+- 13:45:37 **model writes** (tool_calls) [31 chars]
+- 13:45:37 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app &amp;&amp; .venv/bin/python -m pytest desktop/tests/test_booking_rule.py -v 2&gt;&amp;1 | head -80, timeout: 120}
+  - 13:45:38 result (terminal): exit 0, 47 lines out
+- 13:45:46 **model writes** (tool_calls) [230 chars]
+- 13:45:46 **call** read_file {offset: 140, path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/scheduling.py}
+  - 13:45:46 result (read_file): [297 lines, 10720 bytes]
+- 13:46:39 **model writes** (tool_calls) [211 chars]
+- 13:46:39 **call** patch {new_string: [2516 chars], old_string: [2848 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/scheduling.py}
+  - 13:46:40 result (patch): [? lines, ? bytes]
+- 13:46:48 **model writes** (tool_calls) [273 chars]
+- 13:46:48 **call** read_file {limit: 80, path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/scheduling.py}
+  - 13:46:48 result (read_file): [284 lines, 10388 bytes]
+- 13:47:41 **model writes** (tool_calls) [325 chars]
+- 13:47:41 **call** patch {new_string: [2897 chars], old_string: [2516 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/cleaning/scheduling.py}
+  - 13:47:41 result (patch): [? lines, ? bytes]
+- 13:47:49 **model writes** (tool_calls) [31 chars]
+- 13:47:49 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app &amp;&amp; .venv/bin/python -m pytest desktop/tests/test_booking_rule.py::test_10_hours_splits_8_plus_2 -v, timeout: 60}
+  - 13:47:50 result (terminal): exit 0, 9 lines out
+- 13:47:55 **model writes** (tool_calls) [42 chars]
+- 13:47:55 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app &amp;&amp; .venv/bin/python -m pytest desktop/tests/test_booking_rule.py -v, timeout: 60}
+  - 13:47:56 result (terminal): exit 0, 16 lines out
+- 13:48:01 **model writes** (tool_calls) [37 chars]
+- 13:48:01 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app &amp;&amp; .venv/bin/python -m pytest desktop/tests/test_booking_api.py -v, timeout: 60}
+  - 13:48:02 result (terminal): exit 1, 51 lines out
+- 13:48:37 **model writes** (tool_calls) [167 chars]
+- 13:48:37 **call** patch {new_string: [1284 chars], old_string: [1125 chars], path: /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app/desktop/tests/test_booking_api.py}
+  - 13:48:37 result (patch): [? lines, ? bytes]
+- 13:48:43 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app &amp;&amp; .venv/bin/python -m pytest desktop/tests/test_booking_api.py -v, timeout: 60}  ← the same call, time 2
+  - 13:48:43 result (terminal): exit 0, 13 lines out
+- 13:48:49 **model writes** (tool_calls) [71 chars]
+- 13:48:49 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app &amp;&amp; .venv/bin/python -m pytest desktop/tests/ -v, timeout: 120}
+  - 13:48:50 result (terminal): exit 0, 21 lines out
+- 13:48:56 **model writes** (tool_calls) [49 chars]
+- 13:48:56 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app &amp;&amp; git status, timeout: 30}
+  - 13:48:56 result (terminal): exit 0, 6 lines out
+- 13:49:08 **call** terminal {command: cd /Users/sherlock/workspaces/tests/2026-11-models/round4-a/test2-q122-python-r2/app &amp;&amp; git add desktop/ &amp;&amp; git commit -m &quot;Step 1: Implement desktop back-office app (T001, T003, T004, T006, T008, T010 … [928 chars], timeout: 60}
+  - 13:49:09 result (terminal): exit 0, 16 lines out
+- 13:49:22 **model writes** (stop) [1068 chars]
+
+## Summary
+
+- Model turns 53, tool calls 66, distinct calls 56
+- The session&#x27;s last entry: the model writing text
+
+## The runner&#x27;s watch (one line each 30 s), last 60 lines
+
+```
+13:19:25  start: prompt 578 bytes, limit 604800s
+…
+13:20:25  +60s  files same (last change 60s ago)  request open yes (last 0s ago)
+13:20:55  +90s  files same (last change 90s ago)  request open yes (last 0s ago)
+13:21:26  +120s  files same (last change 120s ago)  request open yes (last 0s ago)
+13:21:56  +151s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:22:26  +181s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:22:56  +211s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:23:26  +241s  files same (last change 30s ago)  request open yes (last 0s ago)
+13:23:57  +271s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:24:27  +302s  files same (last change 31s ago)  request open yes (last 0s ago)
+13:24:57  +332s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:25:27  +362s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:25:57  +392s  files same (last change 30s ago)  request open yes (last 0s ago)
+13:26:27  +422s  files same (last change 60s ago)  request open yes (last 0s ago)
+13:26:58  +452s  files same (last change 90s ago)  request open yes (last 0s ago)
+13:27:28  +483s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:27:58  +513s  files same (last change 30s ago)  request open yes (last 0s ago)
+13:28:28  +543s  files same (last change 60s ago)  request open yes (last 0s ago)
+13:28:58  +573s  files same (last change 90s ago)  request open yes (last 0s ago)
+13:29:29  +603s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:29:59  +634s  files same (last change 31s ago)  request open yes (last 0s ago)
+13:30:29  +664s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:30:59  +694s  files same (last change 30s ago)  request open yes (last 0s ago)
+13:31:29  +724s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:32:00  +754s  files same (last change 30s ago)  request open yes (last 0s ago)
+13:32:30  +785s  files same (last change 61s ago)  request open yes (last 0s ago)
+13:33:00  +815s  files same (last change 91s ago)  request open yes (last 0s ago)
+13:33:30  +845s  files same (last change 121s ago)  request open yes (last 0s ago)
+13:34:00  +875s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:34:31  +905s  files same (last change 30s ago)  request open yes (last 0s ago)
+13:35:01  +936s  files same (last change 61s ago)  request open yes (last 0s ago)
+13:35:31  +966s  files same (last change 91s ago)  request open msg (last 0s ago)
+13:36:01  +996s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:36:31  +1026s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:37:02  +1056s  files same (last change 30s ago)  request open yes (last 0s ago)
+13:37:32  +1087s  files same (last change 61s ago)  request open yes (last 0s ago)
+13:38:02  +1117s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:38:32  +1147s  files same (last change 30s ago)  request open yes (last 0s ago)
+13:39:02  +1177s  files same (last change 60s ago)  request open yes (last 0s ago)
+13:39:33  +1207s  files same (last change 90s ago)  request open yes (last 0s ago)
+13:40:03  +1238s  files same (last change 121s ago)  request open yes (last 0s ago)
+13:40:33  +1268s  files same (last change 151s ago)  request open yes (last 0s ago)
+13:41:03  +1298s  files same (last change 181s ago)  request open yes (last 0s ago)
+13:41:33  +1328s  files same (last change 211s ago)  request open yes (last 0s ago)
+13:42:04  +1358s  files same (last change 241s ago)  request open yes (last 0s ago)
+13:42:34  +1389s  files same (last change 272s ago)  request open yes (last 0s ago)
+13:43:04  +1419s  files same (last change 302s ago)  request open yes (last 0s ago)
+13:43:34  +1449s  files same (last change 332s ago)  request open yes (last 0s ago)
+13:44:04  +1479s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:44:35  +1509s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:45:05  +1540s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:45:35  +1570s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:46:05  +1600s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:46:35  +1630s  files same (last change 30s ago)  request open yes (last 0s ago)
+13:47:06  +1660s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:47:36  +1691s  files same (last change 31s ago)  request open yes (last 0s ago)
+13:48:06  +1721s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:48:36  +1751s  files same (last change 30s ago)  request open yes (last 0s ago)
+13:49:06  +1781s  files changed (last change 0s ago)  request open yes (last 0s ago)
+13:49:37  +1812s  Hermes exited on its own, status 0 -&gt; done
+```
+
+## The check&#x27;s output, last 60 lines
+
+```
+6 failed in 0.15s
+```
+
+## The check&#x27;s errors, last 60 lines
+
+```
+
+    def test_later_part_prefers_original_crew_but_replaces_unavailable_member(probe):
+&gt;       a, b = probe.cleaner(), probe.cleaner(&#x27;Bo&#x27;)
+               ^^^^^^^^^^^^^^^
+
+test_m1.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;conftest.Probe object at 0x1089810f0&gt;, name = &#x27;Ann&#x27;
+
+    def cleaner(self, name=&#x27;Ann&#x27;):
+&gt;       return self.ok(&#x27;POST&#x27;, &#x27;/api/cleaners&#x27;, {&#x27;name&#x27;: name, &#x27;phone&#x27;: &#x27;555&#x27;, &#x27;email&#x27;: &#x27;a@example.test&#x27;}, 201)[&#x27;cleaner&#x27;][&#x27;id&#x27;]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: &#x27;cleaner&#x27;
+
+conftest.py:36: KeyError
+_________________ test_sixty_minutes_is_strict_at_the_boundary _________________
+
+probe = &lt;conftest.Probe object at 0x108981a70&gt;
+
+    def test_sixty_minutes_is_strict_at_the_boundary(probe):
+&gt;       probe.cleaner()
+
+test_m1.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;conftest.Probe object at 0x108981a70&gt;, name = &#x27;Ann&#x27;
+
+    def cleaner(self, name=&#x27;Ann&#x27;):
+&gt;       return self.ok(&#x27;POST&#x27;, &#x27;/api/cleaners&#x27;, {&#x27;name&#x27;: name, &#x27;phone&#x27;: &#x27;555&#x27;, &#x27;email&#x27;: &#x27;a@example.test&#x27;}, 201)[&#x27;cleaner&#x27;][&#x27;id&#x27;]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: &#x27;cleaner&#x27;
+
+conftest.py:36: KeyError
+____________________________ test_horizon_is_atomic ____________________________
+
+probe = &lt;conftest.Probe object at 0x10892e450&gt;
+
+    def test_horizon_is_atomic(probe):
+&gt;       probe.cleaner()
+
+test_m1.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;conftest.Probe object at 0x10892e450&gt;, name = &#x27;Ann&#x27;
+
+    def cleaner(self, name=&#x27;Ann&#x27;):
+&gt;       return self.ok(&#x27;POST&#x27;, &#x27;/api/cleaners&#x27;, {&#x27;name&#x27;: name, &#x27;phone&#x27;: &#x27;555&#x27;, &#x27;email&#x27;: &#x27;a@example.test&#x27;}, 201)[&#x27;cleaner&#x27;][&#x27;id&#x27;]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: &#x27;cleaner&#x27;
+
+conftest.py:36: KeyError
+=========================== short test summary info ============================
+FAILED test_m1.py::test_booking_grid_spacing_and_refusals - KeyError: &#x27;cleaner&#x27;
+FAILED test_m1.py::test_minutes_weekends_and_split_replacement - KeyError: &#x27;c...
+FAILED test_m1.py::test_later_part_can_choose_another_free_cleaner - KeyError...
+FAILED test_m1.py::test_later_part_prefers_original_crew_but_replaces_unavailable_member
+FAILED test_m1.py::test_sixty_minutes_is_strict_at_the_boundary - KeyError: &#x27;...
+FAILED test_m1.py::test_horizon_is_atomic - KeyError: &#x27;cleaner&#x27;
+6 failed in 0.15s
+```
+
+## The repo
+
+```
+branch: main
+* 2286861 30 seconds ago
+* 69d5203 30 minutes ago
+uncommitted: none
+```
+
+## The server
+
+- Sherlock&#x27;s record of the model served: q122
+</body>
