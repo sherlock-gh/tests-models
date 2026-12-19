@@ -32,7 +32,7 @@ capwait() { ev step running "Daily Codex cap reached; Hermes resumes after midni
 held() { [ -e $O/HOLD ] && [ -n "$(find $O/HOLD -mmin -120 2>/dev/null)" ]; }
 
 if [ "$PAGE" = 1 ]; then
-  pgrep -f "http.server 18080" >/dev/null || nohup python3 -m http.server 18080 --bind 0.0.0.0 --directory $A/site >> $O/http.log 2>&1 &
+  pgrep -f "http.server 18080" >/dev/null || nohup python3 -m http.server 18080 --bind 0.0.0.0 --directory $(dirname "$R")/docs >> $O/http.log 2>&1 &
   pgrep -f "tc-relay.sh" >/dev/null || nohup $O/tc-relay.sh $B >> $O/relay.log 2>&1 &
 fi
 n=$(ls $O/usage-*.json 2>/dev/null | wc -l | tr -d ' ')
