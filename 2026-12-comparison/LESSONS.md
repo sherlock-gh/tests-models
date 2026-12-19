@@ -17,6 +17,8 @@ What failed while building and running this test, why, and what works. Read this
 
 ## Engines and host (Adlerbot)
 
+- **llama.cpp's `/v1/models` `created` is the request time, not a server epoch.** The Glimmer gate (2026-12-18) compared it before and after and called a healthy run "served process changed" (test fault). Identify the server by model id, `meta` (n_params, size, ftype) and n_ctx.
+
 - **`inferctl verify --model` returns the bare model name, not status fields.** Assert that name directly; the `gates.identity` parser is for status output, not verify output (inkling shim route check, 2026-12-15; preflight failed before any Hermes request).
 - **Ollama `/api/ps` expands untagged inkling to `inkling-2-mini:latest`.** Retain that exact returned identity alongside requested `inkling-2-mini`; an exact untagged-name lookup in the route-check verifier fails even after a successful job (2026-12-15).
 - **Ollama silently caps num_ctx at inkling's 65536.** Shims pinned 80912 and 1048576, yet `/api/ps` showed 65536; candidate contexts must come from what `/api/ps` reports, not an old manifest, and a context above it is no candidate (2026-12-15).
