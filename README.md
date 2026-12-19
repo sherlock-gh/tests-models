@@ -2,7 +2,6 @@
 
 Which local and cloud models, with which settings, do each kind of work best in the home lab. Results site: [sherlock-gh.github.io/tests-models](https://sherlock-gh.github.io/tests-models/). Each test sits in its own folder with its brief, design, code and results. Raw run data stays local and isn't pushed.
 
-**OVERALL:** Tests 1 and 2 (October, November) failed: only 6 of 274 runs gave usable data. Test 3 (December) succeeded. With tasks that grade themselves, models were ranked on 576 scored runs plus reruns, and the local models now plan and code reliably.
 
 | Test | Folder | Question | Outcome |
 |---|---|---|---|
