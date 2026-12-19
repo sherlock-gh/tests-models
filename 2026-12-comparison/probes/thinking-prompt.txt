@@ -1,0 +1,1 @@
+A synthetic workshop has five machines, M1 to M5. M2 must run after M1. M4 must run after M2 and M3. M5 must run after M4. M3 has no constraint. Each machine takes one hour and only two machines can run in the same hour. Give the shortest schedule as a list of hours with the machines in each hour, then state the total number of hours.
