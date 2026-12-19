@@ -125,14 +125,22 @@
       "modalities": "text only; owner loaded vision projector; --jinja",
       "verification": "results/glimmer-llamacpp-entry-gate-20261218.json"
     },
-    "status": "entry gate only; not tuned or frozen",
+    "status": "thinking engagement verified; not tuned or frozen",
     "setup": {
       "context": {"context_length": 65536},
-      "thinking": {},
+      "thinking": {"request_overrides": {"extra_body": {"reasoning_format": "deepseek", "chat_template_kwargs": {"reasoning_effort": "xhigh"}}}},
       "sampling": {},
       "session": {},
       "subagents": {}
     },
-    "note": "Entry gate uses unchanged Hermes/server defaults; thinking engagement is a separate sponsor-gated step."
+    "thinking_control": {
+      "path": "thinking.request_overrides.extra_body.chat_template_kwargs.reasoning_effort",
+      "verified_levels": ["low", "xhigh"],
+      "template_levels": ["low", "medium", "high", "xhigh"],
+      "default": "xhigh",
+      "off": false,
+      "verification": "results/glimmer-thinking-probe-20261218.md"
+    },
+    "note": "Reasoning was nonzero in all nine low/xhigh/default probe calls; no off control established. Tuning varies reasoning_effort levels only, with reasoning_format=deepseek. Explicit xhigh preserves template default effort; no tuning winner selected."
   }
 }

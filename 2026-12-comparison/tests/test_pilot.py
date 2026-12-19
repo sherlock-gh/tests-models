@@ -57,7 +57,11 @@ class PilotTests(unittest.TestCase):
         from comparison.routes import GLIMMER
 
         entry = self.setups.pop(GLIMMER)
-        self.assertEqual(entry['status'], 'entry gate only; not tuned or frozen')
+        self.assertEqual(entry['status'], 'thinking engagement verified; not tuned or frozen')
+        self.assertEqual(entry['setup']['thinking'], {'request_overrides': {'extra_body': {
+            'reasoning_format': 'deepseek', 'chat_template_kwargs': {'reasoning_effort': 'xhigh'}}}})
+        self.assertEqual(entry['thinking_control']['verified_levels'], ['low', 'xhigh'])
+        self.assertIs(entry['thinking_control']['off'], False)
         self.assertEqual(entry['route']['engine'], 'llamacpp')
         self.assertNotIn('tokens_per_second', entry)
         self.assertNotIn('tuning_run_id', entry)
