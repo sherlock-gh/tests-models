@@ -1,4 +1,4 @@
-"""Original comparison grid, grouped table disclosures and publication destination."""
+"""Original comparison grid, shrinking grouped rows, run details below and publication destination."""
 import re
 import tempfile
 import unittest
@@ -24,7 +24,10 @@ class GroupedPageTests(unittest.TestCase):
                                      for r in data['cells']], regrade=False)
         return data, records
 
-    def test_four_separators_and_superseded_rows_inside_hidden_model_detail(self):
+    def detail(self, text, name):
+        return text.split(f'<details class=model><summary>{page._e(name)}</summary>')[1].split('</details>')[0]
+
+    def test_four_separators_rows_shrink_and_superseded_rows_in_details_below(self):
         data, records = self.fixture()
         summaries = self.summaries(data['subjects'] + data['controls'])
         text = page.grouped_results(data['subjects'], data['controls'], records,
@@ -36,10 +39,11 @@ class GroupedPageTests(unittest.TestCase):
             section = self.group(text, group)
             self.assertEqual(section.count('<tbody class=model '), 1)
             self.assertIn(f'<b>{name}</b></button>', section)
-            self.assertIn('aria-expanded=false', section)
-            self.assertIn(' hidden><td colspan=7>', section)
+            self.assertIn(f'tbody[data-group={group}]', section)
+            self.assertIn(f'data-group="{group}" data-model="{name}"', section)
+            self.assertNotIn('aria-expanded=false', section)
             if group == 'passed':
-                detail = section.split(' hidden><td colspan=7>')[1]
+                detail = self.detail(text, name)
                 self.assertIn('thinking not engaged', detail)
                 self.assertIn('14, 16, 15', detail)
                 self.assertIn('12, 12, 15', detail)
@@ -47,7 +51,7 @@ class GroupedPageTests(unittest.TestCase):
         # Only the model-name button changes any original summary markup.
         for name, model in data['subjects'] + data['controls']:
             original = summaries[model]
-            actual = text.split(f'data-model="{page._e(name)}">')[1].split('<tr class=detail')[0]
+            actual = text.split(f'data-model="{page._e(name)}">')[1].split('</tbody>')[0]
             actual = re.sub(r'<button .*?>|</button>', '', actual)
             self.assertEqual(actual, original)
 
@@ -90,14 +94,14 @@ class GroupedPageTests(unittest.TestCase):
         for label in ('Running now:', 'Last finished:', 'Next:'):
             self.assertLess(text.index(label), text.index('<table id=results>'))
         name = data['subjects'][2][0]
-        body = text.split(f'data-model="{page._e(name)}">')[1].split('</tbody>')[0]
-        summary, detail = body.split('<tr class=detail', 1)
+        summary = text.split(f'data-model="{page._e(name)}">')[1].split('</tbody>')[0]
         self.assertEqual(summary.count('<td'), 7)
-        self.assertIn(' hidden><td colspan=7>', detail)
+        self.assertLess(text.index('</table>', text.index('<table id=results>')),
+                        text.index(f'<details class=model><summary>{page._e(name)}</summary>'))
+        detail = self.detail(text, name)
         for marker in ('P1 replicate 1', '<th>Time</th>', 'Median time per level',
                        'Frozen setup', 'thinking not engaged', 'context'):
             self.assertIn(marker, detail)
-        self.assertNotIn('<details class=model>', text)
 
     def test_publishes_atomically_to_docs(self):
         with tempfile.TemporaryDirectory() as tmp:

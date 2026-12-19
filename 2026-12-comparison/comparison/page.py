@@ -730,7 +730,7 @@ GRID_HEADER = ('<tr><th rowspan=2>Model</th><th rowspan=2>Gate</th><th rowspan=2
 
 def grouped_results(models, controls, records, speeds, verdicts, bodies, retained,
                     summaries):
-    """One summary and hidden detail row per model; current scored thresholds only."""
+    """Grouped model rows that shrink to their name; each model's run details follow the table."""
     groups = {name: [] for name in ('Running / pending', 'Passed', 'Failed', 'Non-starters', 'Cloud')}
     control_ids = {m for _, m in controls}
     retained_rows = {}
@@ -759,27 +759,34 @@ def grouped_results(models, controls, records, speeds, verdicts, bodies, retaine
                 body += ''.join('<tr>' + ''.join(f'<td>{_e(v)}</td>' for v in row) + '</tr>'
                                 for row in variants) + '</table></div>'
         summary = summaries[model]
-        detail_id = f'model-detail-{sum(map(len, groups.values()))}'
-        button = (f'<button type=button class=toggle aria-expanded=false aria-controls="{detail_id}" '
-                  'onclick="const d=document.getElementById(this.getAttribute(\'aria-controls\'));'
-                  'd.hidden=!d.hidden;this.setAttribute(\'aria-expanded\',String(!d.hidden))">')
+        group_id = group.lower().replace(' / ', '-').replace(' ', '-')
+        button = ('<button type=button class=toggle aria-expanded=true '
+                  'onclick="const b=this.closest(\'tbody\');b.classList.toggle(\'shut\');'
+                  'this.setAttribute(\'aria-expanded\',String(!b.classList.contains(\'shut\')))">')
         summary = summary.replace('<b>', button + '<b>', 1).replace('</b>', '</b></button>', 1)
         groups[group].append(
-            f'<tbody class=model data-model="{_e(short)}">{summary}'
-            f'<tr class=detail id="{detail_id}" hidden><td colspan=7>{body}</td></tr></tbody>')
+            (f'<tbody class=model data-group="{group_id}" data-model="{_e(short)}">{summary}</tbody>',
+             f'<details class=model><summary>{_e(short)}</summary>{body}</details>'))
     out = ['<p class=facts>Passed: at least 30 tok/s and at most 15 model failures. '
            'Failed: under 30 tok/s or more than 15 model failures. '
            'Subjects awaiting measurements remain pending, not failed. '
            'Non-starters failed the entry gate. Cloud controls are unranked. '
-           'Scores are passed levels out of 16, in run order. Superseded thinking-not-engaged '
-           'results are retained inside their model, excluded from current scores and failures.</p>',
+           'Scores are passed levels out of 16, in run order. Click a model to shrink its row to its name, '
+           'or a group to hide its models. Run details and superseded thinking-not-engaged results '
+           'are below the table, excluded from current scores and failures.</p>',
            '<div class=wrap><table id=results><thead>' + GRID_HEADER + '</thead>']
+    details = []
     for name, rows in groups.items():
         if name == 'Running / pending' and not rows:
             continue
         group_id = name.lower().replace(' / ', '-').replace(' ', '-')
-        out += [f'<tbody id="{group_id}"><tr class=sep><td colspan=7>{name}</td></tr></tbody>', *rows]
-    return '\n'.join(out + ['</table></div>'])
+        button = ('<button type=button class=toggle aria-expanded=true '
+                  f'onclick="document.querySelectorAll(\'tbody[data-group={group_id}]\').forEach(b=>b.hidden=!b.hidden);'
+                  'this.setAttribute(\'aria-expanded\',String(this.getAttribute(\'aria-expanded\')!==\'true\'))">')
+        out += [f'<tbody id="{group_id}"><tr class=sep><td colspan=7>{button}{name}</button></td></tr></tbody>',
+                *(row for row, _ in rows)]
+        details += [detail for _, detail in rows]
+    return '\n'.join(out + ['</table></div>', '<h2>Run details by model</h2>', *details])
 
 
 def retained_data():
@@ -881,7 +888,7 @@ def render():
            "details.section{margin:14px 0}details.section>summary{cursor:pointer}details.section>summary h2{display:inline;font-size:1.1em}",
            ".toggle{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}"
            ".toggle::before{content:'▸ ';color:var(--mut)}.toggle[aria-expanded=true]::before{content:'▾ '}"
-           ".toggle:focus-visible{outline:2px solid #1a73e8}.detail[hidden]{display:none}"
+           ".toggle:focus-visible{outline:2px solid #1a73e8}tbody.shut td:not(.name),tbody.shut .note{display:none}details.model{margin:6px 0}details.model>summary{cursor:pointer;font-weight:600}"
            ".detail>td{max-width:none;padding:12px}.detail pre{white-space:pre-wrap}",
            "</style><body>",
            "<h1>Model comparison</h1>",
