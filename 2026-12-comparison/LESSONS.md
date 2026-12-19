@@ -14,6 +14,7 @@ What failed while building and running this test, why, and what works. Read this
 - **A model can have correct code on disk and still spend its whole budget checking it.** Qwen3.8-27B C9: its ledger.py already passed the hidden checks, but it was still debugging its own self-test (the public tests had 2 cases) and hit the 100k ceiling. Six cells ended like this. The cause was a feedback gap (see the first line under Test and runner design), not the model, and it is fixed there.
 - **Qwen4 plans worse with thinking off.** In the 2026-12-08 shim retune, both think=false candidates failed both tuning planning cells (`chain_adjacency`/`chain_terminal`); all four thinking candidates passed every cell. Model failures, not test faults (sponsor-ruling-qwen4-retune-20261208.md).
 - **inkling-2-mini passes every tuning cell at every think value, false included.** In the 2026-12-15 shim retune all seven candidates passed 4/4, so speed alone picked think=false. Where the owner has required thinking engaged, select among think≠false candidates by the same rule (sponsor-ruling-inkling-retune-20261215.md).
+- **Muse Glimmer 1.5 on llama.cpp always reasons; it has no "off".** 9/9 probe calls reasoned: low ~0.7–0.8K chars, xhigh/default ~4–6K. Tune `reasoning_effort` levels only; never wait for a think=false baseline (sponsor-ruling-glimmer-thinking-verified-20261219.md).
 
 ## Engines and host (Adlerbot)
 
