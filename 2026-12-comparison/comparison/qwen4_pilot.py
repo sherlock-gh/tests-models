@@ -4,10 +4,11 @@ import json
 import os
 from pathlib import Path
 import signal
-import subprocess
 import sys
 
 from comparison import pilot
+from comparison.routes import GLIMMER, GLIMMER_URL
+from comparison.runner import committed_json, same_served_identity, task_reasoning_chars
 from comparison.qwen4_smoke import MODEL, SmokeShim, thinking_pilot
 from comparison.tuning import ARTIFACTS, GENERATION_CEILING, REPO, dump, fingerprint
 
@@ -25,15 +26,24 @@ def preflight(root=None, scored=False, round_id=None, model=MODEL):
     manifest = json.loads((root / 'run/manifest.json').read_text())
     setups = json.loads(pilot.SETUPS.read_text())
     commit, candidate = {
+        GLIMMER: ('3046ae4', 0),
         MODEL: ('e365369', 3),
         'inkling-2-mini': ('cb66810', 6),
         'qwen3.8-flash-next:125b-mlx': ('7739fff', 5),
     }[model]
-    frozen = json.loads(subprocess.check_output(
-        ['git', 'show', f'{commit}:results/setups.json'], cwd=REPO))[model]
+    frozen = committed_json(commit, 'results/setups.json', REPO)[model]
     assert setups[model] == frozen and frozen['candidate'] == candidate
-    assert frozen['route']['base_url'] == 'http://127.0.0.1:18084/v1'
-    assert frozen['route']['shim'] == 'comparison.qwen4_shim'
+    if model == GLIMMER:
+        assert not scored
+        assert frozen['route']['base_url'] == GLIMMER_URL
+        assert frozen['route']['engine'] == 'llamacpp'
+        extra = frozen['setup']['thinking']['request_overrides']['extra_body']
+        assert extra['chat_template_kwargs']['reasoning_effort'] == 'low'
+        assert extra['reasoning_format'] == 'deepseek'
+        assert frozen['setup']['context']['context_length'] == 65536
+    else:
+        assert frozen['route']['base_url'] == 'http://127.0.0.1:18084/v1'
+        assert frozen['route']['shim'] == 'comparison.qwen4_shim'
     if model == 'inkling-2-mini':
         assert frozen['setup']['thinking']['request_overrides']['extra_body']['think'] == 'max'
         assert frozen['setup']['context']['context_length'] == 65536
@@ -54,7 +64,18 @@ def preflight(root=None, scored=False, round_id=None, model=MODEL):
     identity = lambda c: (c['family'], c['level'], c['replicate'], c['seed'])
     actual = [identity(c) for c in cells]
     prior = (ARTIFACTS / SCORED_PRIORS[model]) if scored else PRIOR
-    historical = json.loads(prior.read_text())['cells']
+    if prior.exists():
+        historical = json.loads(prior.read_text())['cells']
+        historical_source = str(prior)
+    elif not scored:
+        # Raw historical artifacts are no longer present; the committed launch
+        # retains the reviewed allocation. Do not invent a historical manifest.
+        historical_source = str(REPO / 'results/repeat-pilot-launch-20261130.md')
+        launch_record = Path(historical_source).read_text()
+        assert 'P: 1911001–1911016; C: 1911101–1911116' in launch_record
+        historical = pilot.selection('allocation-check', setups)
+    else:
+        raise FileNotFoundError(prior)
     models = sorted({c['model'] for c in historical})
     assert model in models or not scored
     assert models and all(actual == [identity(c) for c in historical if c['model'] == subject]
@@ -73,7 +94,8 @@ def preflight(root=None, scored=False, round_id=None, model=MODEL):
         assert config['generation_ceiling'] == 300000
         assert json.loads((trial / 'exposure.json').read_text()) == cell
     dump(root / 'preflight.json', dict(passed=True, cells=len(cells), scored=scored,
-         round=manifest['round'], historical_manifest=str(prior),
+         round=manifest['round'], historical_manifest=str(prior) if prior.exists() else None,
+         historical_allocation_source=historical_source,
          historical_models=models, historical_subject_cells=sum(c['model'] == model for c in historical),
          comparison='same family/level/replicate/seed allocation as historical selection',
          model=model, candidate=candidate, setup_sha256=fingerprint(frozen['setup']), generation_ceiling=300000))
@@ -95,6 +117,18 @@ def finish(root=None, scored=False, setups_before=None):
         for attempt in attempts:
             classification = attempt / 'classification.json'
             status = json.loads(classification.read_text())['status'] if classification.exists() else 'missing'
+            if cell['model'] == GLIMMER:
+                before = json.loads((attempt / 'identity-before.json').read_text())
+                after = json.loads((attempt / 'identity-after.json').read_text())
+                chars = task_reasoning_chars(attempt)
+                context_verified = (
+                    same_served_identity(before, after) and before['engine'] == 'llamacpp' and
+                    before['loaded_num_ctx'] == setups[GLIMMER]['setup']['context']['context_length'])
+                records.append(dict(cell_id=cell['cell_id'], trial=str(attempt), status=status,
+                    reasoning_chars=chars, thinking_chars=chars, zero_thinking=chars == 0,
+                    zero_reasoning=chars == 0, valid=True, context_verified=context_verified,
+                    server_identity=before, server_identity_after=after))
+                continue
             evidence = attempt / 'shim-thinking.json'
             thinking = json.loads(evidence.read_text()) if evidence.exists() else dict(
                 thinking_chars=0, requests=0, valid=False)
@@ -130,12 +164,14 @@ def main():
     modes.add_argument('--prepared', action='store_true')
     parser.add_argument('--scored', action='store_true')
     parser.add_argument('--model', choices=(MODEL, 'inkling-2-mini',
-                                           'qwen3.8-flash-next:125b-mlx'), default=MODEL)
+                                           'qwen3.8-flash-next:125b-mlx', GLIMMER), default=MODEL)
     parser.add_argument('--subjects', nargs='+')
     parser.add_argument('--round', dest='round_id')
     parser.add_argument('--artifacts', type=Path)
     args = parser.parse_args()
     model = args.model
+    if model == GLIMMER and args.scored:
+        parser.error('Glimmer is authorized for pilot only')
     if args.subjects is not None and args.subjects != [model]:
         parser.error('subjects must match the selected model')
     if args.scored and (args.round_id is None or args.artifacts is None):
@@ -143,6 +179,7 @@ def main():
     if not args.scored and (args.round_id is not None or args.artifacts is not None):
         parser.error('--round and --artifacts require --scored')
     root = pilot.external(args.artifacts) if args.scored else {
+        GLIMMER: ARTIFACTS / 'pilot-glimmer-20261219',
         'inkling-2-mini': ARTIFACTS / 'pilot-inkling-shim-20261215',
         'qwen3.8-flash-next:125b-mlx': ARTIFACTS / 'pilot-flash-shim-20261216',
     }.get(model, ROOT)
@@ -166,6 +203,18 @@ def main():
     before = pilot.SETUPS.read_bytes()
     setup = check()
     candidate = json.loads(before)[model]['candidate']
+    if model == GLIMMER:
+        dump(root / 'started.json', dict(pid=os.getpid(), model=model, scored_started=False))
+        try:
+            sys.argv = command + ['--prepared']
+            pilot.main()
+            finish(root, False, before)
+        except BaseException as exc:
+            dump(root / 'error.json', dict(error=f'{type(exc).__name__}: {exc}'))
+            raise
+        finally:
+            sys.argv = argv
+        return
     think = setup['thinking']['request_overrides']['extra_body']['think']
     num_ctx = setup['context']['context_length']
     dump(root / 'started.json', dict(pid=os.getpid(), model=model, scored_started=args.scored))

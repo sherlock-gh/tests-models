@@ -29,6 +29,12 @@ class JournalError(RuntimeError):
     pass
 
 
+def committed_json(commit, relative_path, cwd):
+    """Read a committed fixture relative to the project, even in a parent repo."""
+    return json.loads(subprocess.check_output(
+        ['git', 'show', f'{commit}:./{relative_path}'], cwd=cwd))
+
+
 def same_served_identity(before, after):
     """Compare stable identity, never llama.cpp's request-time `created`."""
     keys = ('model', 'engine', 'pid')

@@ -261,7 +261,9 @@ class Pilot(Tuning):
                 self.runner.outcome(attempt, graded['status'], evidence=str(root), grading=graded)
             if model == GLIMMER:
                 graded['reasoning_chars'] = task_reasoning_chars(root)
-                dump(root / 'reasoning.json', {'reasoning_chars': graded['reasoning_chars']})
+                graded['zero_reasoning'] = graded['reasoning_chars'] == 0
+                dump(root / 'reasoning.json', {'reasoning_chars': graded['reasoning_chars'],
+                                               'zero_reasoning': graded['zero_reasoning']})
             dump(root / 'classification.json', graded)
             self.current = None
             self.publish()
