@@ -84,7 +84,16 @@ allowances use that subject's own completed samples times four; ceiling hits
 stop for sponsor review. Launch with nohup; store its PID in the artifact root's
 runner.pid. The external supervisor waits for exit; do not poll the runner.
 
-Initial gates switch and identify subjects through inferctl (except Glimmer, below) and use provider
+Glimmer exception (owner, 2026-12-18): use the owner-started llama.cpp at
+http://192.168.40.110:18081/v1, discovering its exact GGUF model ID from
+/v1/models. No inferctl calls or host changes for this model. The gate verifies
+availability of the already-loaded model, tools and the 15 tok/s floor; it does
+not measure cold loading. Identity checks compare the served model, parameter
+count, size, file type, loaded context and base URL; the API does not expose a
+process PID, and `/v1/models` `created` is the request time, not a server epoch.
+Stop after the gate for sponsor review, before tuning or thinking validation.
+
+Initial gates switch and identify other subjects through inferctl and use provider
 adlerbot through the real Hermes SDK for the trivial job. Job instrumentation
 retains requests/chunks/usage but never computes admission speed. Separately,
 comparison.probes requests exactly three direct-host no-tools plain streamed

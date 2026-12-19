@@ -15,8 +15,10 @@ def glimmer_identity():
     if len(rows) != 1 or not rows[0].get('id') or rows[0].get('owned_by') != 'llamacpp':
         raise RuntimeError('Expected one owner-managed llama.cpp model')
     row = rows[0]
+    meta = row.get('meta', {})
     return dict(model=GLIMMER, served_model=row['id'], engine='llamacpp', pid=None,
-                server_created=row.get('created'), loaded_num_ctx=row.get('meta', {}).get('n_ctx'),
+                n_params=meta.get('n_params'), size=meta.get('size'), ftype=meta.get('ftype'),
+                loaded_num_ctx=meta.get('n_ctx'),
                 base_url=GLIMMER_URL, raw=state)
 
 

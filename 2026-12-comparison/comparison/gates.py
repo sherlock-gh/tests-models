@@ -178,8 +178,8 @@ class Progress:
 def same_server(before, after):
     keys = ('model', 'engine', 'pid')
     if before['engine'] == 'llamacpp':
-        # Remote API exposes no PID; retain the model/server epoch and context instead.
-        keys += ('served_model', 'server_created', 'loaded_num_ctx', 'base_url')
+        # Remote API exposes no PID; compare stable model metadata and context.
+        keys += ('served_model', 'n_params', 'size', 'ftype', 'loaded_num_ctx', 'base_url')
     return all(before.get(key) == after.get(key) for key in keys)
 
 
