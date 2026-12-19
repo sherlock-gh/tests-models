@@ -39,6 +39,8 @@ What failed while building and running this test, why, and what works. Read this
 
 ## Test and runner design
 
+- **A brief's display label is not necessarily a served model ID.** Glimmer's human-readable Subjects row must map explicitly to the exact manifest identity before joining retained scores, setups and page rows; otherwise publication drops the subject or fails its name lookup (2026-12-19 publication).
+
 - **Hermes context pruning points the model at absolute cache paths that `bench_read` rejects.** Seen in Qwen4 pilot C13; the model re-read the original files instead, so it didn't cause the failure. Not fixed; revisit only if a cell is shown to lose needed content this way.
 - **A check grades only what the contract states.** The coding checker compared exception message text, which the contract never specifies (the starter code happens to use "invalid"). Three scored cells failed only on wording. Compare the exception type; grade a message only if the contract specifies it.
 - **Feedback loops must be open, continuous and accurate between runner, agent and model, and the operations around them (owner, 2026-12-02).** Every party must know the true state of the work as soon as it changes. A cell ends as a pass the moment its check passes; the runner grades the submission on every change. A model must never be failed or kept working because of information the test had and didn't pass on. The same holds for supervisor, sponsor and Hermes: no step acts on a stale or guessed state.

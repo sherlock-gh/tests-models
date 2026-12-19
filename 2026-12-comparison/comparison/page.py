@@ -37,14 +37,18 @@ MODELS = [  # brief order; short name, full name
     ("gemma-4-31b", "mlx-community/gemma-4-31b-it-4bit"),
     ("inkling-2-mini", "inkling-2-mini"),
     ("Qwen3.8-Flash-Next", "qwen3.8-flash-next:125b-mlx"),
+    ("Glimmer", "hf.co/ggml-org/Muse-Glimmer-1.5-30B-GGUF:Q4_K_M"),
 ]
 def subjects():
     """The brief owns membership and order; retain familiar display names."""
     names = {full: short for short, full in MODELS}
     table = (REPO / 'BRIEF.md').read_text().split('## Subjects', 1)[1].split('\n## ', 1)[0]
+    glimmer = 'hf.co/ggml-org/Muse-Glimmer-1.5-30B-GGUF:Q4_K_M'
+    aliases = {'Muse Glimmer 1.5 30B (ggml-org GGUF Q4_K_M)': glimmer}
     return [(names.get(model, model.split(':', 1)[0].capitalize()), model)
             for line in table.splitlines() if line.startswith('|')
-            and (model := line.split('|')[1].strip()) not in ('Model', '---')]
+            and (model := aliases.get(line.split('|')[1].strip(), line.split('|')[1].strip()))
+            not in ('Model', '---')]
 
 
 CONTROLS = [("Sonnet", "claude-sonnet-5-5"), ("Terra", "gpt-6.1-terra")]
@@ -786,11 +790,23 @@ def grouped_results(models, controls, records, speeds, verdicts, bodies, retaine
         out += [f'<tbody id="{group_id}"><tr class=sep><td colspan=7>{button}{name}</button></td></tr></tbody>',
                 *(row for row, _ in rows)]
         details += [detail for _, detail in rows]
-    return '\n'.join(out + ['</table></div>', '<h2>Run details by model</h2>', *details])
+    ranking = []
+    if retained and retained.get('glimmer_runs'):
+        from . import publish_round
+        stats = publish_round.statistics_for(retained)
+        names = {m: s for s, m in retained['subjects']}
+        for kind, label in FAMILIES:
+            bands = publish_round.shim_groups(stats[kind], [m for m in names if m in stats[kind]])
+            ranking.append(f'<p class=facts>{label} criterion 7 groups (best first; speed order within each): '
+                           + _e(' > '.join('[' + ', '.join(names[m] for m in band) + ']'
+                                           for band in bands)) + '.</p>')
+    return '\n'.join(out + ['</table></div>', *ranking, '<h2>Run details by model</h2>', *details])
 
 
 def retained_data():
     from . import publish_round
+    if publish_round.GLIMMER_DATA.exists():
+        return publish_round.glimmer_data()
     return publish_round.shim_data() if publish_round.SHIM_DATA.exists() else None
 
 
@@ -921,6 +937,11 @@ def render():
         gate_css = "bad" if out_model else "ok" if v.get("verdict") == "in" else "na"
         chosen = tuning.get(full) or {}
         st = setup_text(chosen.get("setup"))
+        route = chosen.get('route', {})
+        if route.get('engine') == 'llamacpp':
+            thinking = chosen.get('setup', {}).get('thinking', {}).get('request_overrides', {})
+            effort = thinking.get('extra_body', {}).get('chat_template_kwargs', {}).get('reasoning_effort')
+            st += f'; reasoning_effort={effort}; llama.cpp {route["base_url"]}'
         if chosen.get('route', {}).get('shim'):
             st += ' through the shim'
             if any('thinking off' in setup_text(

@@ -24,7 +24,12 @@ SHIM_RUNS = ('scored-qwen4-shim-20261208', 'scored-inkling-shim-20261215',
              'scored-flash-shim-20261216')
 
 
-def capture_shims(names):
+GLIMMER_RUN = 'scored-glimmer-20261219'
+GLIMMER_DATA = RESULTS / 'round-data-glimmer-20261219.json'
+GLIMMER_SUMMARY = RESULTS / 'round-summary-glimmer-20261219.md'
+
+
+def capture_runs(names) -> dict:
     """Read verdicts from classifications, not journals or sponsor totals."""
     retained, setups, sources = [], {}, {}
     for name in names:
@@ -50,7 +55,59 @@ def capture_shims(names):
         assert len(cells) == 96
         assert {(c['family'], c['level'], c['replicate']) for c in cells} == {
             (f, level, rep) for f in ('P', 'C') for level in range(1, 17) for rep in range(1, 4)}
-    payload = dict(cells=retained, setups=setups, source_sha256=sources)
+    return dict(cells=retained, setups=setups, source_sha256=sources)
+
+
+def capture_glimmer():
+    payload = capture_runs([GLIMMER_RUN])
+    journal = page.ARTIFACTS / GLIMMER_RUN / 'run/journal.jsonl'
+    classifications = {}
+    with journal.open() as handle:
+        for line in handle:
+            event = json.loads(line)
+            if event['kind'] == 'provisional':
+                classifications[event['data']['attempt_id']] = event['data']['outcome']
+    assert classifications == {r['cell']['attempt_id']: r['status'] for r in payload['cells']}
+    payload['journal_classifications'] = classifications
+    gate = page.ARTIFACTS / 'glimmer-llamacpp-gate-20261218b/gate-summary.json'
+    payload['speeds'] = {m: page._load(gate)[m]['tokens_per_second']
+                         for m in payload['setups']}
+    payload['source_sha256'][str(gate)] = digest(gate)
+    GLIMMER_DATA.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n')
+    return glimmer_data(payload)
+
+
+def glimmer_data(payload=None):
+    data = shim_data()
+    payload = page._load(GLIMMER_DATA) if payload is None else payload
+    models = set(payload['setups'])
+    data['subjects'] += [list(subject) for subject in page.subjects()
+                         if subject[1] in models and subject[1] not in dict(
+                             (m, s) for s, m in data['subjects'])]
+    data['cells'] = [r for r in data['cells'] if r['cell']['model'] not in models] + payload['cells']
+    data['setups'].update(payload['setups'])
+    data['speeds'].update(payload['speeds'])
+    data['glimmer_runs'] = {r['cell']['model']: r['run'] for r in payload['cells']}
+    return data
+
+
+def glimmer_summary_text(data):
+    text = shim_summary_text(data)
+    text = text.replace('# Shim reruns alongside ', '# Glimmer scored round alongside ', 1)
+    text = text.replace(f'`{SHIM_DATA.name}`, alongside unchanged `{DATA.name}`.',
+                        f'`{GLIMMER_DATA.name}`, alongside unchanged `{SHIM_DATA.name}` and `{DATA.name}`.')
+    lines = ['Glimmer route: llama.cpp :18081 (64K context, candidate 0, reasoning_effort low).', '',
+             '## Family classification totals', '',
+             '| Family | Pass | Model failure | Test fault |', '| --- | --- | --- | --- |']
+    for family, label in (('P', 'Planning'), ('C', 'Coding')):
+        counts = Counter(r['status'] for r in data['cells']
+                         if r['run'] == GLIMMER_RUN and r['cell']['family'] == family)
+        lines.append(f'| {label} | {counts["pass"]} | {counts["model_failure"]} | {counts["test_fault"]} |')
+    return text + '\n' + '\n'.join(lines) + '\n'
+
+
+def capture_shims(names):
+    payload = capture_runs(names)
     SHIM_DATA.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n')
     return shim_data(payload)
 
@@ -149,7 +206,7 @@ def shim_summary_text(data):
            'Shim rows replace the thinking-not-engaged rows, which are retained but not ranked.', '',
            '## Classification totals', '', '| Model / run | Pass | Model failure | Test fault |',
            '| --- | --- | --- | --- |']
-    for model, run in data['shim_runs'].items():
+    for model, run in data.get('glimmer_runs', data['shim_runs']).items():
         counts = Counter(r['status'] for r in data['cells'] if r['cell']['model'] == model)
         out.append(f'| {names[model]} / {run} | {counts["pass"]} | {counts["model_failure"]} | {counts["test_fault"]} |')
     for kind, label in page.FAMILIES:
@@ -299,7 +356,15 @@ def main():
     parser.add_argument('--shim-runs', nargs='+', metavar='RUN',
                         help='Capture classified shim reruns alongside the original round')
     parser.add_argument('--shim-reruns', action='store_true', help='Reproduce retained shim publication')
+    parser.add_argument('--capture-glimmer', action='store_true', help='Capture classified Glimmer round')
+    parser.add_argument('--glimmer', action='store_true', help='Reproduce retained Glimmer publication')
     args = parser.parse_args()
+    if args.capture_glimmer or args.glimmer:
+        data = capture_glimmer() if args.capture_glimmer else glimmer_data()
+        GLIMMER_SUMMARY.write_text(glimmer_summary_text(data))
+        page.main()
+        print(f'Published Glimmer summary: {GLIMMER_SUMMARY}')
+        return
     if args.shim_runs or args.shim_reruns:
         data = capture_shims(args.shim_runs) if args.shim_runs else shim_data()
         SHIM_SUMMARY.write_text(shim_summary_text(data))
