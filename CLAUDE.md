@@ -4,7 +4,7 @@ The owner's model tests for his home lab: which local and cloud models, with whi
 
 ## Roles
 
-- **Hermes** on Sherlock does the tests' work. **Adlerbot** (192.168.40.110) is the only model host: models are switched through inferctl (:8090); nobody else logs into it. Exception: to try an engine inferctl doesn't have, the owner starts it by hand on its own port for the test, and decides on inferctl after the results (owner, 2026-12-18: Glimmer on llama.cpp).
+- **Hermes** on Sherlock does the tests' work. **Adlerbot** (192.168.40.110) is the only model host: models are switched through inferctl (:8090) and nothing else; nobody logs into it.
 - **You** (Claude on Sherlock) set tests up, run them and analyse results. You don't do the work the test measures.
 - Each test keeps everything in its folder. Pushed: briefs, design, code and results (rulings, summaries, findings, pages). Local only: raw run data in `~/.hermes/artifacts/<test>/` until it can be moved into the test folder, deleted once nothing needs it.
 
