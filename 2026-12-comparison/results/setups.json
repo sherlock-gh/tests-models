@@ -125,11 +125,15 @@
       "modalities": "text only; owner loaded vision projector; --jinja",
       "verification": "results/glimmer-llamacpp-entry-gate-20261218.json"
     },
-    "status": "thinking engagement verified; not tuned or frozen",
+    "status": "frozen",
+    "candidate": 0,
+    "tuning_run_id": "tuning-glimmer-20261219",
+    "evidence": "/Users/sherlock/.hermes/artifacts/test-comparison/tuning-glimmer-20261219/final-summary.json",
+    "review": "results/sponsor-ruling-glimmer-tuning-20261219.md",
     "setup": {
       "context": {"context_length": 65536},
-      "thinking": {"request_overrides": {"extra_body": {"reasoning_format": "deepseek", "chat_template_kwargs": {"reasoning_effort": "xhigh"}}}},
-      "sampling": {},
+      "thinking": {"request_overrides": {"extra_body": {"reasoning_format": "deepseek", "chat_template_kwargs": {"reasoning_effort": "low"}}}},
+      "sampling": {"request_overrides": {"temperature": 1.0, "top_p": 0.95, "extra_body": {"top_k": 64}}},
       "session": {},
       "subagents": {}
     },
@@ -141,6 +145,6 @@
       "off": false,
       "verification": "results/glimmer-thinking-probe-20261218.md"
     },
-    "note": "Reasoning was nonzero in all nine low/xhigh/default probe calls; no off control established. Tuning varies reasoning_effort levels only, with reasoning_format=deepseek. Explicit xhigh preserves template default effort; no tuning winner selected."
+    "note": "Reasoning was nonzero in all nine low/xhigh/default probe calls; no off control established. Tuning varies reasoning_effort levels only, with reasoning_format=deepseek. Candidate 0 (low) selected after four passing holdouts and explicitly frozen under sponsor-ruling-glimmer-tuning-20261219.md."
   }
 }

@@ -57,14 +57,15 @@ class PilotTests(unittest.TestCase):
         from comparison.routes import GLIMMER
 
         entry = self.setups.pop(GLIMMER)
-        self.assertEqual(entry['status'], 'thinking engagement verified; not tuned or frozen')
+        self.assertEqual(entry['status'], 'frozen')
+        self.assertEqual(entry['candidate'], 0)
         self.assertEqual(entry['setup']['thinking'], {'request_overrides': {'extra_body': {
-            'reasoning_format': 'deepseek', 'chat_template_kwargs': {'reasoning_effort': 'xhigh'}}}})
+            'reasoning_format': 'deepseek', 'chat_template_kwargs': {'reasoning_effort': 'low'}}}})
         self.assertEqual(entry['thinking_control']['verified_levels'], ['low', 'xhigh'])
         self.assertIs(entry['thinking_control']['off'], False)
         self.assertEqual(entry['route']['engine'], 'llamacpp')
         self.assertNotIn('tokens_per_second', entry)
-        self.assertNotIn('tuning_run_id', entry)
+        self.assertEqual(entry['tuning_run_id'], 'tuning-glimmer-20261219')
         self.assertEqual(set(self.setups), set(ELIGIBLE) | {'qwen4:35b-a3b-nvfp4'})
         self.assertEqual(sum(v['status'] == 'inconclusive' for v in self.setups.values()), 2)
         retuned = {'TensorFold/Laguna-S-2.1-MLX-4bit',

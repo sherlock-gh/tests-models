@@ -13,7 +13,9 @@ from urllib.request import Request, urlopen
 from comparison.qwen4_shim import UPSTREAM, unload_model
 
 from comparison import coding, planning
-from comparison.gates import controller, telemetry
+from comparison.gates import controller, model_engine, telemetry
+from comparison.routes import GLIMMER
+from comparison.runner import same_served_identity, task_reasoning_chars
 from comparison.isolation import TestFault
 from comparison.runner import Journal, Notifier, Runner, grading_summary
 from comparison.site_state import update_site
@@ -52,6 +54,11 @@ def selection(round_id, setups, smoke=False, smoke_models=('TensorFold/Laguna-S-
 
 
 def load(root, engine, model, setup):
+    if model == GLIMMER:
+        state = telemetry(root, 'loaded-identity', model)
+        if state['loaded_num_ctx'] != setup['context']['context_length']:
+            raise TestFault('resident n_ctx differs from frozen setup')
+        return
     controller(root, 'load', 'switch', '--engine', engine, model)
     expected = setup.get('context', {}).get('context_length')
     if engine != 'ollama' or expected is None:
@@ -218,6 +225,7 @@ class Pilot(Tuning):
                 self.publish()
                 return graded
             self.current = dict(model=model, attempt=attempt)
+            graded: dict
             try:
                 if cell['retry']:
                     prepare(root, cell, self.setups[model]['setup'])
@@ -226,7 +234,7 @@ class Pilot(Tuning):
                     raise TestFault('frozen setup changed')
                 self.runner.transition(attempt, 'loading')
                 self.publish()
-                engine = 'ollama' if model in ('inkling-2-mini', 'qwen3.8-flash-next:125b-mlx', 'qwen4:35b-a3b-nvfp4') else 'mlx'
+                engine = model_engine(model)
                 load(root, engine, model, config['tuning_setup'])
                 before = telemetry(root, 'identity-before', model)
                 if before['engine'] != engine:
@@ -238,7 +246,7 @@ class Pilot(Tuning):
                 monitored = self.launch([str(REPO / 'bin/hermes-runtime'), 'comparison.runtime',
                     str(root / 'config.json')], root, {'hard_limit': GENERATION_CEILING}, attempt)
                 after = telemetry(root, 'identity-after', model)
-                if (before['pid'], before['engine']) != (after['pid'], after['engine']):
+                if not same_served_identity(before, after):
                     raise TestFault('served identity changed during pilot cell')
                 if monitored['reason'] == 'runaway_backstop':
                     graded = dict(status='model_failure', reason='runaway_backstop', evidence=monitored)
@@ -251,6 +259,9 @@ class Pilot(Tuning):
                 graded = dict(status='test_fault', reason=f'{type(exc).__name__}: {exc}')
             if self.runner.state()['attempts'][attempt]['state'] != 'provisional':
                 self.runner.outcome(attempt, graded['status'], evidence=str(root), grading=graded)
+            if model == GLIMMER:
+                graded['reasoning_chars'] = task_reasoning_chars(root)
+                dump(root / 'reasoning.json', {'reasoning_chars': graded['reasoning_chars']})
             dump(root / 'classification.json', graded)
             self.current = None
             self.publish()
@@ -288,7 +299,7 @@ def main():
     if args.round_id is not None and not args.scored:
         parser.error('--round requires --scored')
     selected = set(args.subjects) if args.subjects is not None else set(args.smoke_models) if args.smoke else set(ELIGIBLE)
-    allowed = set(ELIGIBLE) | {'qwen4:35b-a3b-nvfp4'}
+    allowed = set(ELIGIBLE) | {'qwen4:35b-a3b-nvfp4', GLIMMER}
     if (not set(ELIGIBLE) <= set(setups) <= allowed or not selected <= set(setups)
             or any(v['status'] not in ('frozen', 'inconclusive') for v in setups.values())):
         raise TestFault('sponsor-reviewed frozen setups required for every selected subject')

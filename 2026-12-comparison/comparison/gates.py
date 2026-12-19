@@ -89,11 +89,11 @@ def telemetry(root, name, expected):
     if expected == GLIMMER:
         try:
             state = dict(glimmer_identity(), timestamp=time.time())
-        except Exception:
+        except Exception as exc:
             (REPO / 'ops/owner-question.txt').write_text(
                 'Glimmer llama.cpp endpoint is unavailable or has unexpected identity. '
                 'Please check/restart the owner-managed server on Adlerbot port 18081.\n')
-            raise
+            raise SystemExit('Glimmer endpoint unavailable; owner intervention required') from exc
         dump(root / (name + '.json'), state)
         return state
     text = controller(root, name, 'server')
