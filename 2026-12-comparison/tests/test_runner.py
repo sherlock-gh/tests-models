@@ -391,6 +391,7 @@ class RunnerTests(unittest.TestCase):
                 'coding': [{'status': 'pass', 'score': 15, 'note': '<img src=x onerror=alert(1)>'}] * 3}}}, {}, {}, verdicts]), \
                 patch('comparison.page.discover_runs', return_value=[]), \
                 patch('comparison.page.retained_data', return_value=None), \
+                patch('comparison.page.pilot_archive', return_value={}), \
                 patch('comparison.page.ARTIFACTS', self.root), \
                 patch('comparison.page._timing_table', return_value=''):
             page = render()

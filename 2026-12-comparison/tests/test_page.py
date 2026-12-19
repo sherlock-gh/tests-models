@@ -11,6 +11,9 @@ from comparison import page
 class PageTests(unittest.TestCase):
     def setUp(self):
         evidence = patch.object(page, 'retained_data', return_value=None)
+        archive = patch.object(page, 'pilot_archive', return_value={})
+        archive.start()
+        self.addCleanup(archive.stop)
         evidence.start()
         self.addCleanup(evidence.stop)
         self.command = ''

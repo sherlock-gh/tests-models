@@ -1,0 +1,1168 @@
+{
+ "source": "docs/2026-12-comparison/index.html at commit de979f4, rendered 18 Dec 2026 before the raw runs in ~/.hermes/artifacts/test-comparison were deleted: per-level pilot outcomes, per-family pilot times, tuning counts and model sizes as displayed then",
+ "models": {
+  "TensorFold/Laguna-S-2.1-MLX-4bit": {
+   "size": "66.2 GB",
+   "tuning": {
+    "done": 32,
+    "total": 168
+   },
+   "pilot": {
+    "planning": [
+     {
+      "status": "pass",
+      "note": "P1 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P2 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P3 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P4 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P5 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P6 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P7 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P8 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P9 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P10 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P11 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P12 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P13 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P14 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P15 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P16 replicate 1"
+     }
+    ],
+    "coding": [
+     {
+      "status": "pass",
+      "note": "C1 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C2 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C3 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C4 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C5 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C6 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C7 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C8 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C9 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C10 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C11 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C12 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C13 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C14 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C15 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C16 replicate 1"
+     }
+    ]
+   },
+   "seconds": {
+    "planning": 1794,
+    "coding": 7200
+   }
+  },
+  "mlx-community/KAT-Coder-V2.5-Dev-OptiQ-4bit": {
+   "size": "21.9 GB",
+   "tuning": {
+    "done": 28,
+    "total": 168
+   },
+   "pilot": {
+    "planning": [
+     {
+      "status": "pass",
+      "note": "P1 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P2 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P3 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P4 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P5 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P6 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P7 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P8 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P9 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P10 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P11 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P12 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P13 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P14 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P15 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P16 replicate 1"
+     }
+    ],
+    "coding": [
+     {
+      "status": "pass",
+      "note": "C1 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C2 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C3 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C4 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C5 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C6 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C7 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C8 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C9 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C10 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C11 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C12 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C13 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C14 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C15 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C16 replicate 1"
+     }
+    ]
+   },
+   "seconds": {
+    "planning": 1134,
+    "coding": 3600
+   }
+  },
+  "mlx-community/Qwen3.8-27B-4bit": {
+   "size": "16.1 GB",
+   "tuning": {
+    "done": 32,
+    "total": 168
+   },
+   "pilot": {
+    "planning": [
+     {
+      "status": "pass",
+      "note": "P1 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P2 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P3 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P4 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P5 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P6 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P7 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P8 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P9 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P10 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P11 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P12 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P13 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P14 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P15 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P16 replicate 1"
+     }
+    ],
+    "coding": [
+     {
+      "status": "pass",
+      "note": "C1 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C2 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C3 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C4 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C5 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C6 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C7 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C8 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C9 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C10 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C11 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C12 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C13 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C14 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C15 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C16 replicate 1"
+     }
+    ]
+   },
+   "seconds": {
+    "planning": 5760,
+    "coding": 58680
+   }
+  },
+  "mlx-community/gemma-4-31b-it-4bit": {
+   "size": "18.4 GB",
+   "tuning": {
+    "done": 32,
+    "total": 168
+   },
+   "pilot": {
+    "planning": [
+     {
+      "status": "pass",
+      "note": "P1 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P2 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P3 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P4 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P5 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P6 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P7 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P8 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P9 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P10 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P11 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P12 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P13 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P14 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P15 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P16 replicate 1"
+     }
+    ],
+    "coding": [
+     {
+      "status": "model_failure",
+      "note": "C1 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C2 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C3 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C4 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C5 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C6 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C7 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C8 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C9 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C10 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C11 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C12 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C13 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C14 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C15 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C16 replicate 1"
+     }
+    ]
+   },
+   "seconds": {
+    "planning": 8640,
+    "coding": 12240
+   }
+  },
+  "inkling-2-mini": {
+   "size": "20.2 GB",
+   "tuning": {
+    "done": 32,
+    "total": 32,
+    "setup_count": 7
+   },
+   "pilot": {
+    "planning": [
+     {
+      "status": "pass",
+      "note": "P1 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P2 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P3 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P4 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P5 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P6 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P7 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P8 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P9 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P10 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P11 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P12 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P13 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P14 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P15 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P16 replicate 1"
+     }
+    ],
+    "coding": [
+     {
+      "status": "pass",
+      "note": "C1 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C2 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C3 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C4 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C5 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C6 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C7 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C8 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C9 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C10 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C11 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C12 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C13 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C14 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C15 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C16 replicate 1"
+     }
+    ]
+   },
+   "seconds": {
+    "planning": 1518,
+    "coding": 8640
+   }
+  },
+  "qwen3.8-flash-next:125b-mlx": {
+   "size": "104.9 GB",
+   "tuning": {
+    "done": 32,
+    "total": 32,
+    "setup_count": 7
+   },
+   "pilot": {
+    "planning": [
+     {
+      "status": "pass",
+      "note": "P1 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P2 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P3 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P4 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P5 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P6 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P7 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P8 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P9 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P10 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P11 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P12 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P13 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P14 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P15 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P16 replicate 1"
+     }
+    ],
+    "coding": [
+     {
+      "status": "pass",
+      "note": "C1 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C2 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C3 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C4 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C5 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C6 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C7 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C8 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C9 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C10 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C11 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C12 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C13 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C14 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C15 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C16 replicate 1"
+     }
+    ]
+   },
+   "seconds": {
+    "planning": 1608,
+    "coding": 7200
+   }
+  },
+  "qwen4:35b-a3b-nvfp4": {
+   "size": "35.9 GB",
+   "tuning": {
+    "done": 28,
+    "total": 28
+   },
+   "pilot": {
+    "planning": [
+     {
+      "status": "pass",
+      "note": "P1 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P2 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P3 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P4 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P5 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P6 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P7 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P8 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P9 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P10 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P11 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P12 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P13 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P14 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "P15 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "P16 replicate 1"
+     }
+    ],
+    "coding": [
+     {
+      "status": "pass",
+      "note": "C1 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C2 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C3 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C4 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C5 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C6 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C7 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C8 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C9 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C10 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C11 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C12 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C13 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C14 replicate 1"
+     },
+     {
+      "status": "model_failure",
+      "note": "C15 replicate 1"
+     },
+     {
+      "status": "pass",
+      "note": "C16 replicate 1"
+     }
+    ]
+   },
+   "seconds": {
+    "planning": 1908,
+    "coding": 21240
+   }
+  }
+ },
+ "times": [
+  [
+   "repeat-pilot-retuned-20261130T1757",
+   "Laguna-S-2.1",
+   "Planning",
+   "29.9 min",
+   "1.8 min",
+   "16"
+  ],
+  [
+   "repeat-pilot-retuned-20261130T1757",
+   "Laguna-S-2.1",
+   "Coding",
+   "2.0 h",
+   "5.9 min",
+   "16"
+  ],
+  [
+   "repeat-pilot-retuned-20261130T1757",
+   "KAT-Coder-V2.5",
+   "Planning",
+   "18.9 min",
+   "0.9 min",
+   "16"
+  ],
+  [
+   "repeat-pilot-retuned-20261130T1757",
+   "KAT-Coder-V2.5",
+   "Coding",
+   "1.0 h",
+   "1.1 min",
+   "16"
+  ],
+  [
+   "repeat-pilot-retuned-20261130T1757",
+   "Qwen3.8-27B",
+   "Planning",
+   "1.6 h",
+   "5.9 min",
+   "16"
+  ],
+  [
+   "repeat-pilot-retuned-20261130T1757",
+   "Qwen3.8-27B",
+   "Coding",
+   "16.3 h",
+   "45.4 min",
+   "16"
+  ],
+  [
+   "repeat-pilot-retuned-20261130T1757",
+   "gemma-4-31b",
+   "Planning",
+   "2.4 h",
+   "8.8 min",
+   "16"
+  ],
+  [
+   "repeat-pilot-retuned-20261130T1757",
+   "gemma-4-31b",
+   "Coding",
+   "3.4 h",
+   "13.0 min",
+   "16"
+  ],
+  [
+   "repeat-pilot-retuned-20261130T1757",
+   "inkling-2-mini",
+   "Planning",
+   "24.2 min",
+   "1.6 min",
+   "16"
+  ],
+  [
+   "repeat-pilot-retuned-20261130T1757",
+   "inkling-2-mini",
+   "Coding",
+   "57.8 min",
+   "2.8 min",
+   "16"
+  ],
+  [
+   "repeat-pilot-retuned-20261130T1757",
+   "Qwen3.8-Flash-Next",
+   "Planning",
+   "1.9 h",
+   "2.4 min",
+   "16"
+  ],
+  [
+   "repeat-pilot-retuned-20261130T1757",
+   "Qwen3.8-Flash-Next",
+   "Coding",
+   "3.3 h",
+   "7.4 min",
+   "16"
+  ],
+  [
+   "pilot-qwen4-shim-20261208/run",
+   "Qwen4",
+   "Planning",
+   "31.8 min",
+   "2.0 min",
+   "16"
+  ],
+  [
+   "pilot-qwen4-shim-20261208/run",
+   "Qwen4",
+   "Coding",
+   "5.9 h",
+   "13.4 min",
+   "16"
+  ],
+  [
+   "pilot-inkling-shim-20261215/run",
+   "inkling-2-mini",
+   "Planning",
+   "25.3 min",
+   "1.6 min",
+   "16"
+  ],
+  [
+   "pilot-inkling-shim-20261215/run",
+   "inkling-2-mini",
+   "Coding",
+   "2.4 h",
+   "7.6 min",
+   "16"
+  ],
+  [
+   "pilot-flash-shim-20261216/run",
+   "Qwen3.8-Flash-Next",
+   "Planning",
+   "26.8 min",
+   "1.7 min",
+   "16"
+  ],
+  [
+   "pilot-flash-shim-20261216/run",
+   "Qwen3.8-Flash-Next",
+   "Coding",
+   "2.0 h",
+   "7.5 min",
+   "16"
+  ]
+ ]
+}

@@ -667,6 +667,8 @@ def _timing_table(state, runs=None):
            'median per level uses completed attempts only.</p>',
            '<table><tr><th>Pilot</th><th>Model</th><th>Family</th><th>Actual total time</th>'
            '<th>Median time per level</th><th>Completed levels / attempts</th></tr>']
+    out += ['<tr>' + ''.join(f'<td>{_e(v)}</td>' for v in row) + '</tr>'
+            for row in pilot_archive().get('times', [])]
     for label, path in sources:
         times = journal_times(path)
         for short, full in subjects():
@@ -803,6 +805,11 @@ def grouped_results(models, controls, records, speeds, verdicts, bodies, retaine
     return '\n'.join(out + ['</table></div>', *ranking, '<h2>Run details by model</h2>', *details])
 
 
+def pilot_archive():
+    """Pilots whose raw runs were deleted on 18 Dec, as the page last rendered them."""
+    return _load(REPO / 'results/pilot-data-20261218.json')
+
+
 def retained_data():
     from . import publish_round
     if publish_round.GLIMMER_DATA.exists():
@@ -852,6 +859,13 @@ def render():
                 pilot.update(pilot_records(run['cells'], regrade=any(run['root'].glob('regrade-*'))))
     if 'scored' in latest:
         scored = pilot_records(latest['scored']['cells'], regrade=False)
+    for model, rec in pilot_archive().get('models', {}).items():
+        pilot.setdefault(model, rec['pilot'])
+        for family, letter in (('planning', 'P'), ('coding', 'C')):
+            times.setdefault('pilot', {}).setdefault((model, letter), dict(total=rec['seconds'][family]))
+        sizes.setdefault(model, rec['size'])
+        if 'done' not in tuning.get(model, {}):
+            tuning[model] = dict(tuning.get(model, {}), **rec['tuning'])
     # An abandoned journal cell must not retain a live clock/highlight.
     for kind, run in latest.items():
         step = {'pilot': 'pilot', 'check': 'cell-end check', 'scored': 'scored round'}[kind]
