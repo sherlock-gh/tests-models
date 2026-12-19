@@ -17,4 +17,6 @@ The committed script starts nohup with --model hf.co/ggml-org/Muse-Glimmer-1.5-3
 
 Every cell retains reasoning.json and classification.json with reasoning_chars and zero_reasoning, plus identity-before.json and identity-after.json. The existing exit gate requires all 96 outcomes pass/model_failure, no test faults including retained retries, valid stable llama.cpp identity/context, and unchanged setup bytes. Zero reasoning is flagged, not silently discarded. Endpoint unavailability stops execution and writes ops/owner-question.txt.
 
-Verification before launch: pytest tests -q: 300 passed, 1,585 subtests passed, six warnings. git diff --check and bash -n passed; results/setups.json has no Git diff. Startup and completion are not claimed before execution; finished.json is the eventual exit acceptance record.
+Verification before launch: pytest tests -q: 300 passed, 1,585 subtests passed, six warnings. git diff --check and bash -n passed; results/setups.json has no Git diff.
+
+Launched through the committed script (5fe8b55). The single startup check after 30 seconds passed: recorded PID 92110 alive and matching started.json; journal past queueing on P1 replicate 1. Evidence: startup-check.json. No subsequent polling. Completion remains pending; finished.json must eventually classify all 96 cells with zero test faults before the scored round can be accepted. Not pushed.
