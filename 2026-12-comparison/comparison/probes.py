@@ -203,14 +203,14 @@ def main():
         raise RuntimeError("Adlerbot provider resolution failed (details suppressed)") from None
     if runtime.get("source") != "custom_provider:adlerbot":
         raise RuntimeError("Provider identity was not adlerbot")
-    from comparison.qwen4_shim import route
+    from comparison.routes import route
     runtime = route(runtime, config['model'])
     # Resolve against the established provider before creating the isolated home.
     home = root / "probe-hermes-home"
     home.mkdir(exist_ok=True)
     os.environ["HERMES_HOME"] = str(home)
     os.environ["HERMES_IGNORE_USER_CONFIG"] = "1"
-    samples = run_probes(runtime, config["model"], root)
+    samples = run_probes(runtime, runtime.get('served_model', config["model"]), root)
     write_json(root / "probe-samples.json", samples)
 
 

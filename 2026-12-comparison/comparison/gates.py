@@ -15,13 +15,15 @@ from comparison.workboard import WorkBoardChannel
 CONTROLLER = [str(Path.home() / 'scripts-llm/inferctl'), '--token-file',
               str(Path.home() / '.config/inferctl/adlerbot.test.token')]
 REPO = Path(__file__).resolve().parents[1]
-GLIMMER = 'hf.co/ggml-org/Muse-Glimmer-1.5-30B-GGUF:Q4_K_M'
+from comparison.routes import GLIMMER, glimmer_identity
 
 
 def model_engine(model):
+    if model == GLIMMER:
+        return 'llamacpp'
     return 'ollama' if model in (
         'inkling-2-mini', 'qwen3.8-flash-next:125b-mlx',
-        'qwen4:35b-a3b-nvfp4', GLIMMER) else 'mlx'
+        'qwen4:35b-a3b-nvfp4') else 'mlx'
 
 
 PROMPT = ('Complete the synthetic workspace protocol using only the two declared tools. '
@@ -84,6 +86,16 @@ def prepare(root, model):
 
 
 def telemetry(root, name, expected):
+    if expected == GLIMMER:
+        try:
+            state = dict(glimmer_identity(), timestamp=time.time())
+        except Exception:
+            (REPO / 'ops/owner-question.txt').write_text(
+                'Glimmer llama.cpp endpoint is unavailable or has unexpected identity. '
+                'Please check/restart the owner-managed server on Adlerbot port 18081.\n')
+            raise
+        dump(root / (name + '.json'), state)
+        return state
     text = controller(root, name, 'server')
     actual = identity(text)
     if actual['model'] != expected:
@@ -163,6 +175,14 @@ class Progress:
         return {'phase': self.phase, 'counters': dict(self.counters), 'tool': tool}
 
 
+def same_server(before, after):
+    keys = ('model', 'engine', 'pid')
+    if before['engine'] == 'llamacpp':
+        # Remote API exposes no PID; retain the model/server epoch and context instead.
+        keys += ('served_model', 'server_created', 'loaded_num_ctx', 'base_url')
+    return all(before.get(key) == after.get(key) for key in keys)
+
+
 def assess(root, batches, before, after):
     result = json.loads((root / 'worker-result.json').read_text())
     if result['status'] != 'completed':
@@ -178,7 +198,7 @@ def assess(root, batches, before, after):
         isinstance(speed, (int, float)) and speed > 0 and not s.get('faults')
         for speed, s in zip(speeds, samples))
     median = statistics.median(speeds) if complete else None
-    same_process = before['pid'] == after['pid'] and before['engine'] == after['engine']
+    same_process = same_server(before, after)
     if not same_process:
         raise RuntimeError('served process changed during gate; cannot attribute result')
     ambiguous_protocol = not tools_ok and any(
@@ -218,14 +238,14 @@ def run_gate(root, model, journal, notifier):
     runner = Runner(journal)
     began = time.monotonic()
     engine = model_engine(model)
-    controller(root, 'switch', 'switch', '--engine', engine, model)
+    if model != GLIMMER:
+        controller(root, 'switch', 'switch', '--engine', engine, model)
     load_seconds = time.monotonic() - began
     before = telemetry(root, 'identity-before', model)
     if before['engine'] != engine:
         raise RuntimeError('served engine mismatch')
-    if model == GLIMMER:
-        record_context(root, 'ps-before', model)
-    controller(root, 'engine-log-before', 'log', '--lines', '200')
+    if model != GLIMMER:
+        controller(root, 'engine-log-before', 'log', '--lines', '200')
     dump(root / 'watchdog-policy.json', {'inactivity_seconds': 300,
                                         'generation_ceiling': 8192})
     attempt = str(root) + ':1'
@@ -244,7 +264,7 @@ def run_gate(root, model, journal, notifier):
         health_count[0] += 1
         try:
             state = telemetry(root, f'health-{health_count[0]}', model)
-            return state['pid'] == before['pid']
+            return same_server(before, state)
         except Exception as exc:
             dump(root / f'health-error-{health_count[0]}.json', {'error': repr(exc)})
             return False
@@ -255,7 +275,8 @@ def run_gate(root, model, journal, notifier):
                                 progress, health, notifier=notifier, poll=1)
     progress()  # Retain substantive final counters even if the actor exited between polls.
     dump(root / 'monitor-result.json', monitored)
-    controller(root, 'engine-log-after-job', 'log', '--lines', '200')
+    if model != GLIMMER:
+        controller(root, 'engine-log-after-job', 'log', '--lines', '200')
     # Probes are independent of the Hermes job and always run, even on failure.
     with (root / 'probe-worker.log').open('w') as log:
         probes = subprocess.run([str(REPO / 'bin/hermes-runtime'), 'comparison.probes',
@@ -284,7 +305,11 @@ def run_gate(root, model, journal, notifier):
         runner.outcome(attempt, **monitored, logfile=str(root / 'worker.log'))
         raise RuntimeError(f'worker exited {monitored}; repair before counting the gate')
     if model == GLIMMER:
-        report['loaded_num_ctx'] = record_context(root, 'ps-after', model)
+        if not same_server(before, after):
+            raise RuntimeError('llama.cpp served identity changed during gate')
+        report['loaded_num_ctx'] = after['loaded_num_ctx']
+        report['identity_scope'] = 'model, server creation epoch, endpoint and context; no remote PID exposed'
+        report['load'] = 'owner-preloaded; availability verified, no cold-load timing'
     dump(root / 'gate-result.json', report)
     journal.append('model', model=model, **report,
                    exclusion=report['gate'] if report['gate'].startswith('out_') else None)

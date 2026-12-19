@@ -34,7 +34,7 @@ def test_selected_subject_leaves_existing_summary_untouched(tmp_path):
         **existing, MODEL: report}
 
 
-@pytest.mark.parametrize('model', [MODEL, gates.GLIMMER])
+@pytest.mark.parametrize('model', [MODEL])
 def test_selected_model_uses_ollama(tmp_path, model):
     with patch.object(gates, 'controller', side_effect=RuntimeError('stop before loading')) as control:
         with pytest.raises(RuntimeError, match='stop before loading'):

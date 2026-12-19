@@ -54,6 +54,13 @@ class PilotTests(unittest.TestCase):
                 self.assertFalse(responses)
 
     def test_reviewed_setups(self):
+        from comparison.routes import GLIMMER
+
+        entry = self.setups.pop(GLIMMER)
+        self.assertEqual(entry['status'], 'entry gate only; not tuned or frozen')
+        self.assertEqual(entry['route']['engine'], 'llamacpp')
+        self.assertNotIn('tokens_per_second', entry)
+        self.assertNotIn('tuning_run_id', entry)
         self.assertEqual(set(self.setups), set(ELIGIBLE) | {'qwen4:35b-a3b-nvfp4'})
         self.assertEqual(sum(v['status'] == 'inconclusive' for v in self.setups.values()), 2)
         retuned = {'TensorFold/Laguna-S-2.1-MLX-4bit',

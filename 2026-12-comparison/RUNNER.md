@@ -84,7 +84,7 @@ allowances use that subject's own completed samples times four; ceiling hits
 stop for sponsor review. Launch with nohup; store its PID in the artifact root's
 runner.pid. The external supervisor waits for exit; do not poll the runner.
 
-Initial gates switch and identify subjects through inferctl and use provider
+Initial gates switch and identify subjects through inferctl (except Glimmer, below) and use provider
 adlerbot through the real Hermes SDK for the trivial job. Job instrumentation
 retains requests/chunks/usage but never computes admission speed. Separately,
 comparison.probes requests exactly three direct-host no-tools plain streamed

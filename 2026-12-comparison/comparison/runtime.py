@@ -417,7 +417,7 @@ def main():
         if requested == 'adlerbot' and runtime.get("source") != "custom_provider:adlerbot":
             raise RuntimeError("Provider identity was not adlerbot")
         if requested == 'adlerbot':
-            from comparison.qwen4_shim import route
+            from comparison.routes import route
             runtime = route(runtime, config['model'])
         if config.get('control'):
             from comparison.controls import validate_subscription
@@ -445,7 +445,7 @@ def main():
         if runtime['api_mode'] == 'codex_responses':
             from comparison.controls import instrument_responses
             instrument_responses(recorder, config)
-        agent = AIAgent(**overrides, model=config["model"], provider=runtime["provider"],
+        agent = AIAgent(**overrides, model=runtime.get('served_model') or config["model"], provider=runtime["provider"],
                         requested_provider=requested, api_key=runtime["api_key"],
                         base_url=runtime["base_url"], api_mode=runtime["api_mode"],
                         enabled_toolsets=["comparison"],

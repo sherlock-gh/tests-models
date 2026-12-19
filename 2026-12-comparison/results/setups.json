@@ -114,5 +114,25 @@
     "tokens_per_second": 73.23614093375926,
     "tuning_run_id": "tuning-qwen4-shim-20261208",
     "candidate": 3
+  },
+  "hf.co/ggml-org/Muse-Glimmer-1.5-30B-GGUF:Q4_K_M": {
+    "route": {
+      "base_url": "http://192.168.40.110:18081/v1",
+      "engine": "llamacpp",
+      "model_id": "discover exact data[0].id from /v1/models",
+      "management": "owner-started; outside inferctl; no host changes",
+      "num_ctx": 65536,
+      "modalities": "text only; owner loaded vision projector; --jinja",
+      "verification": "results/glimmer-llamacpp-entry-gate-20261218.json"
+    },
+    "status": "entry gate only; not tuned or frozen",
+    "setup": {
+      "context": {"context_length": 65536},
+      "thinking": {},
+      "sampling": {},
+      "session": {},
+      "subagents": {}
+    },
+    "note": "Entry gate uses unchanged Hermes/server defaults; thinking engagement is a separate sponsor-gated step."
   }
 }
