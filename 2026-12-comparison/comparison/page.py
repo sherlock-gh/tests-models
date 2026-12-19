@@ -1,4 +1,4 @@
-"""The sole published results page: grouped native disclosures with live progress.
+"""The sole published results page: the original grid, grouped with expandable rows.
 
 Usage: python3 -m comparison.page        (writes ../docs/2026-12-comparison/index.html)
 
@@ -708,10 +708,30 @@ def scored_details(cells, setups, speeds, verdicts):
     return '\n'.join(out + ['</table>'])
 
 
-def grouped_results(models, controls, records, speeds, verdicts, bodies, retained=None):
-    """One native disclosure per model; thresholds use current scored cells only."""
-    groups = {name: [] for name in ('Passed', 'Failed', 'Non-starters', 'Cloud')}
-    pending = []
+def model_details(pilot, scored, setup):
+    """Per-level outcomes and clocks, plus the complete setup, inside the disclosure."""
+    out = ['<h3>Per-level cells and times</h3><div class=wrap><table><tr>'
+           '<th>Stage</th><th>Kind</th><th>Level / run</th><th>State</th><th>Time</th></tr>']
+    for stage, records in (('Pilot', pilot), ('Scored round', scored)):
+        for family, label in FAMILIES:
+            for cell in (records or {}).get(family, []):
+                status = cell.get('status', 'not_run')
+                out.append(f'<tr><td>{stage}</td><td>{label}</td><td>{_e(cell.get("note", ""))}</td>'
+                           f'<td class={CSS.get(status, "na")}>{_e(LABEL.get(status, status))}</td>'
+                           f'<td>{_duration(cell.get("seconds"))}</td></tr>')
+    out.append('</table></div><h3>Frozen setup</h3><pre>' + _e(setup) + '</pre>')
+    return '\n'.join(out)
+
+
+GRID_HEADER = ('<tr><th rowspan=2>Model</th><th rowspan=2>Gate</th><th rowspan=2>Tuning</th>'
+               '<th colspan=2>Pilot</th><th colspan=2>Scored round</th></tr>'
+               '<tr><th>Planning</th><th>Coding</th><th>Planning</th><th>Coding</th></tr>')
+
+
+def grouped_results(models, controls, records, speeds, verdicts, bodies, retained,
+                    summaries):
+    """One summary and hidden detail row per model; current scored thresholds only."""
+    groups = {name: [] for name in ('Running / pending', 'Passed', 'Failed', 'Non-starters', 'Cloud')}
     control_ids = {m for _, m in controls}
     retained_rows = {}
     if retained:
@@ -725,15 +745,7 @@ def grouped_results(models, controls, records, speeds, verdicts, bodies, retaine
         excluded = verdicts.get(model, {}).get('verdict') == 'out'
         group = ('Cloud' if model in control_ids else 'Non-starters' if excluded else
                  'Failed' if failures > 15 or (speed is not None and speed < 30) else
-                 'Passed' if speed is not None else None)
-        scores = []
-        for family, label in FAMILIES:
-            runs = replicate_scores(families.get(family, []))
-            scores.append(label + ': ' + (', '.join(map(str, runs)) if runs else
-                                         'out at gate' if excluded else 'pending'))
-        summary = (f'<b>{_e(short)}</b> · ' + ' · '.join(scores) +
-                   f' · {failures} model failures · ' +
-                   (f'{speed:.3f} tok/s' if speed is not None else 'tok/s not measured'))
+                 'Passed' if speed is not None else 'Running / pending')
         body = bodies.get(model, '')
         if retained:
             for kind, label in FAMILIES:
@@ -746,20 +758,28 @@ def grouped_results(models, controls, records, speeds, verdicts, bodies, retaine
                     'Spread', 'Tokens/s', 'Median time per level', 'Setup')) + '</tr>'
                 body += ''.join('<tr>' + ''.join(f'<td>{_e(v)}</td>' for v in row) + '</tr>'
                                 for row in variants) + '</table></div>'
-        (groups[group] if group else pending).append(
-            f'<details class=model><summary>{summary}</summary>{body}</details>')
+        summary = summaries[model]
+        detail_id = f'model-detail-{sum(map(len, groups.values()))}'
+        button = (f'<button type=button class=toggle aria-expanded=false aria-controls="{detail_id}" '
+                  'onclick="const d=document.getElementById(this.getAttribute(\'aria-controls\'));'
+                  'd.hidden=!d.hidden;this.setAttribute(\'aria-expanded\',String(!d.hidden))">')
+        summary = summary.replace('<b>', button + '<b>', 1).replace('</b>', '</b></button>', 1)
+        groups[group].append(
+            f'<tbody class=model data-model="{_e(short)}">{summary}'
+            f'<tr class=detail id="{detail_id}" hidden><td colspan=7>{body}</td></tr></tbody>')
     out = ['<p class=facts>Passed: at least 30 tok/s and at most 15 model failures. '
            'Failed: under 30 tok/s or more than 15 model failures. '
            'Subjects awaiting measurements remain pending, not failed. '
            'Non-starters failed the entry gate. Cloud controls are unranked. '
            'Scores are passed levels out of 16, in run order. Superseded thinking-not-engaged '
-           'results are retained inside their model, excluded from current scores and failures.</p>']
-    if pending:
-        out += ['<aside aria-label="Pending subjects"><p>Awaiting measurements / live progress</p>',
-                *pending, '</aside>']
+           'results are retained inside their model, excluded from current scores and failures.</p>',
+           '<div class=wrap><table id=results><thead>' + GRID_HEADER + '</thead>']
     for name, rows in groups.items():
-        out += [f'<section id="{name.lower().replace(" ", "-")}"><h2>{name}</h2>', *rows, '</section>']
-    return '\n'.join(out)
+        if name == 'Running / pending' and not rows:
+            continue
+        group_id = name.lower().replace(' / ', '-').replace(' ', '-')
+        out += [f'<tbody id="{group_id}"><tr class=sep><td colspan=7>{name}</td></tr></tbody>', *rows]
+    return '\n'.join(out + ['</table></div>'])
 
 
 def retained_data():
@@ -857,11 +877,12 @@ def render():
            ".sq.ok{background:#34a853}.sq.bad{background:#d93025}.sq.warn{background:#f29900}"
            ".sq.run{background:#1a73e8;outline:2px solid #1a73e8;outline-offset:1px}.gr{white-space:nowrap;line-height:0}"
            "td.fam{min-width:186px}td.runcell{background:var(--run)}tr.active td.name{box-shadow:inset 4px 0 #1a73e8}"
-           ".out td.name{color:var(--mut)}.score{text-align:center}.sep td{border:0;padding:10px 0 4px;font-weight:600}",
-           "details.model{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:0 12px}"
-           "summary{cursor:pointer;padding:12px 0;font-variant-numeric:tabular-nums}"
-           "summary:hover{color:#1a73e8}summary:focus-visible{outline:2px solid #1a73e8}"
-           "details.model[open]{padding-bottom:12px}section>h2{margin:24px 0 8px}",
+           ".out td.name{color:var(--mut)}.score{text-align:center}.sep td{border:0;padding:10px 0 4px;font-weight:600}"
+           "details.section{margin:14px 0}details.section>summary{cursor:pointer}details.section>summary h2{display:inline;font-size:1.1em}",
+           ".toggle{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}"
+           ".toggle::before{content:'▸ ';color:var(--mut)}.toggle[aria-expanded=true]::before{content:'▾ '}"
+           ".toggle:focus-visible{outline:2px solid #1a73e8}.detail[hidden]{display:none}"
+           ".detail>td{max-width:none;padding:12px}.detail pre{white-space:pre-wrap}",
            "</style><body>",
            "<h1>Model comparison</h1>",
            f"<p class=facts>Updated {_e(updated)}. Reload to refresh. Local models on Adlerbot through Hermes; "
@@ -879,12 +900,8 @@ def render():
         out.append(f"<span class='{css}'>{mark}{_e(name)}</span>")
     out.append("</div>")
 
-    head1 = ["<th rowspan=2>Model</th><th rowspan=2>Gate</th><th rowspan=2>Tuning</th>",
-             "<th colspan=2>Pilot</th><th colspan=2>Scored round</th>"]
-    head2 = [f"<th>{t}</th>" for _, t in FAMILIES] * 2
-    table_head = '<div class=wrap><table><tr>' + ''.join(head1) + '</tr><tr>' + ''.join(head2) + '</tr>'
     active = None
-    bodies = {}
+    bodies, summaries = {}, {}
     for short, full in subjects():
         v = verdicts.get(full, {})
         out_model = v.get("verdict") == "out"
@@ -921,7 +938,9 @@ def render():
             if run:
                 busy, active = True, (step_name, short) + run
         css = "out" if out_model else "in active" if busy else "in"
-        bodies[full] = table_head + f"<tr class='{css}'>" + ''.join(row) + '</tr></table></div>'
+        summaries[full] = f"<tr class='{css}'>" + ''.join(row) + '</tr>'
+        bodies[full] = model_details(pilot.get(full), scored.get(full),
+                                     json.dumps(chosen, sort_keys=True, indent=2) if chosen else 'not frozen')
     for short, full in CONTROLS:
         row = [f"<td class=name><b>{_e(short)}</b></td>",
                "<td class=na><b>n/a</b><div class=note>not gated</div></td>",
@@ -935,10 +954,13 @@ def render():
         row += cells
         if run:
             active = ("Scored round", short) + run
-        bodies[full] = table_head + '<tr>' + ''.join(row) + '</tr></table></div>'
+        summaries[full] = '<tr>' + ''.join(row) + '</tr>'
+        bodies[full] = model_details(None, control_records.get(full, scored.get(full)),
+                                     'default, untuned (control)')
     current_records = dict(scored)
     current_records.update({m: r for m, r in control_records.items() if not retained or m not in retained_records})
-    out.append(grouped_results(subjects(), CONTROLS, current_records, speeds, verdicts, bodies, retained))
+    out.append(grouped_results(subjects(), CONTROLS, current_records, speeds, verdicts,
+                               bodies, retained, summaries))
     out += ["<p class=facts>Each grid: one square per difficulty level (1 to 16, left to right), one row per run (the pilot has one run, the scored round three). "
             "<i class='sq ok'></i> passed <i class='sq bad'></i> failed <i class='sq warn'></i> test fault "
             "<i class='sq run'></i> running now <i class='sq'></i> not run yet. "
@@ -968,7 +990,21 @@ def render():
                        f'<td>{_duration(classified.get("wall_seconds", cell.get("seconds")))}</td></tr>')
         out.append('</table>')
     out.append(_timing_table(state, runs))
-    return "\n".join(out).replace("@@NOW@@", _e(now))
+    return collapse_sections("\n".join(out).replace("@@NOW@@", _e(now)))
+
+
+def collapse_sections(page):
+    """Below the results table, each <h2> section becomes a <details> block, collapsed by default."""
+    start = page.find('<table id=results>')
+    if start < 0:
+        return page
+    head, rest = page[:start], page[start:]
+    parts = re.split(r'(?=<h2>)', rest)
+    body = [parts[0]]
+    for part in parts[1:]:
+        title, _, content = part[len('<h2>'):].partition('</h2>')
+        body.append(f'<details class=section><summary><h2>{title}</h2></summary>{content}</details>\n')
+    return head + ''.join(body)
 
 
 def main():

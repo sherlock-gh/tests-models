@@ -331,11 +331,11 @@ class PageTests(unittest.TestCase):
             self.assertIn('thinking on', text)
             self.assertIn('through the shim', text)
             self.assertIn('earlier thinking-off scores are superseded', text)
-            row = text.split('<td class=name><b>Qwen4</b>', 1)[1].split('</tr>', 1)[0]
+            row = text.split('<b>Qwen4</b></button>', 1)[1].split('</tr>', 1)[0]
             self.assertIn('16/16 done · 16 passed', row)
             self.assertIn('16/16 done · 12 passed', row)
             self.assertIn('pilot-shim/run', text)
-            prior_row = text.split(f'<td class=name><b>{page.MODELS[0][0]}</b>', 1)[1].split('</tr>', 1)[0]
+            prior_row = text.split(f'<b>{page.MODELS[0][0]}</b></button>', 1)[1].split('</tr>', 1)[0]
             self.assertIn('16/16 done · 16 passed', prior_row)
 
     def test_subjects_come_from_brief_and_unrun_subject_is_queued(self):
@@ -346,8 +346,8 @@ class PageTests(unittest.TestCase):
                 '| qwen4:35b-a3b-nvfp4 | Ollama |\n| brand-new | MLX |\n\n## Other\n')
             with patch.object(page, 'REPO', root), patch.object(page, 'ARTIFACTS', root):
                 text = page.render()
-            self.assertIn('<b>Qwen4</b><div class=note>queued</div>', text)
-            self.assertIn('<b>Brand-new</b><div class=note>queued</div>', text)
+            self.assertIn('<b>Qwen4</b></button><div class=note>queued</div>', text)
+            self.assertIn('<b>Brand-new</b></button><div class=note>queued</div>', text)
             self.assertNotIn('<b>Laguna-S-2.1</b>', text)
 
     def test_fixture_regrade_classification_overrides_journal(self):
@@ -452,7 +452,7 @@ class PageTests(unittest.TestCase):
                 self.assertIn('4.0 min elapsed', banner)
                 self.assertIn(f'1 of {28 if kind == "tuning" else 2} done', banner)
                 self.assertIn('tuning' if kind == 'tuning' else 'initial gate', banner)
-                row = text.split('<td class=name><b>Qwen4</b>')[1].split('</tr>')[0]
+                row = text.split('<b>Qwen4</b></button>')[1].split('</tr>')[0]
                 self.assertIn('75.1 tok/s', row)
                 self.assertIn('75.1 tok/s · in', row)
                 self.assertIn('<b>passed</b>', row)
