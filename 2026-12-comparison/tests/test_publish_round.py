@@ -67,7 +67,10 @@ class PublicationTests(unittest.TestCase):
                 self.assertEqual(data[key], baseline[key])
         self.assertEqual(publish_round.SHIM_SUMMARY.read_text(),
                          publish_round.shim_summary_text(data))
-        html = publish_round.shim_html(data)
+        records = page.pilot_records([dict(r['cell'], status=r['status'], seconds=r['seconds'])
+                                      for r in data['cells']], regrade=False)
+        html = page.grouped_results(data['subjects'], data['controls'], records,
+                                    data['speeds'], data['verdicts'], {}, data)
         for kind, _ in page.FAMILIES:
             rows, cycles, tiers = publish_round.shim_rows(data, kind)
             self.assertFalse(cycles)
@@ -80,8 +83,8 @@ class PublicationTests(unittest.TestCase):
         self.assertIn('num_ctx=87772', html)
         self.assertEqual(html.count('(thinking not engaged)'), 6)
         self.assertEqual(html.count('(shim)'), 6)
-        committed = (publish_round.RESULTS / f'round-results-{publish_round.ROUND}.html').read_text()
-        self.assertIn(html, committed)
+        self.assertEqual(html.count('<details class=model>'), 11)
+        self.assertNotIn('<script', html)
 
     def test_shim_groups_keep_overlaps_together_and_use_speed_only(self):
         stats = {'a': dict(median=16, spread=0, decode_tps=10),

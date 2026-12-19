@@ -390,6 +390,7 @@ class RunnerTests(unittest.TestCase):
                 'planning': [{'status': 'pass', 'score': 15, 'note': '<script>alert(1)</script>'}] * 3,
                 'coding': [{'status': 'pass', 'score': 15, 'note': '<img src=x onerror=alert(1)>'}] * 3}}}, {}, {}, verdicts]), \
                 patch('comparison.page.discover_runs', return_value=[]), \
+                patch('comparison.page.retained_data', return_value=None), \
                 patch('comparison.page.ARTIFACTS', self.root), \
                 patch('comparison.page._timing_table', return_value=''):
             page = render()
@@ -397,8 +398,8 @@ class RunnerTests(unittest.TestCase):
         self.assertNotIn("<img src=x", page)
         self.assertIn("&lt;script&gt;", page)
         self.assertIn("default setup", page)
-        self.assertIn("not ranked", page)
-        self.assertIn("Out at the gate", page)
+        self.assertIn("unranked", page)
+        self.assertIn("Non-starters", page)
         self.assertIn("scored round", page)
         self.assertIn('Sonnet', page)
 

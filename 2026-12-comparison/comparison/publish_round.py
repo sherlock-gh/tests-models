@@ -167,26 +167,6 @@ def shim_summary_text(data):
     return '\n'.join(out) + '\n'
 
 
-def shim_html(data):
-    out = ['<section id=shim-reruns><h2>Shim reruns alongside ' + ROUND + '</h2>',
-           '<p>Shim scores replace the old scores. Old rows: thinking not engaged, not ranked. '
-           'Levels passed out of 16; criterion 7 uses median gaps strictly larger than both spreads, '
-           'otherwise order is by independently measured tokens/s only. Controls are unranked.</p>']
-    names = {m: s for s, m in data['subjects']}
-    for kind, label in page.FAMILIES:
-        rows, cycles, tiers = shim_rows(data, kind)
-        out += [f'<h3>{label}</h3><table><tr>' + ''.join(f'<th>{h}</th>' for h in
-                ('Model', 'Rank', 'Levels passed per run (/16)', 'Spread', 'Tokens/s', 'Median time per level', 'Setup')) + '</tr>']
-        out += ['<tr>' + ''.join(f'<td>{page._e(v)}</td>' for v in row) + '</tr>' for row in rows]
-        order = 'unresolved cycle' if cycles else ' > '.join(' = '.join(names[m] for m in t) for t in tiers)
-        stats = statistics_for(data)[kind]
-        groups = shim_groups(stats, [m for _, m in data['subjects'] if m in stats])
-        grouped = ' > '.join('[' + ', '.join(names[m] for m in g) + ']' for g in groups)
-        out += ['</table><p>Groups (speed order within each): ' + page._e(grouped) +
-                '.</p><p>Spread/speed order: ' + page._e(order) + '.</p>']
-    return '\n'.join(out + ['</section>'])
-
-
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -233,8 +213,6 @@ def capture():
     # Same cells / cell / old / new graded-record form as the fixture-regrade results.
     (RESULTS / 'scored-qwen4-20261207.json').write_text(json.dumps(
         dict(no_model_calls=True, round=ROUND, cells=qwen), indent=2, sort_keys=True) + '\n')
-    html = page.render()
-    (RESULTS / f'round-results-{ROUND}.html').write_text(html)
     page.main()
     return data
 
@@ -325,8 +303,6 @@ def main():
     if args.shim_runs or args.shim_reruns:
         data = capture_shims(args.shim_runs) if args.shim_runs else shim_data()
         SHIM_SUMMARY.write_text(shim_summary_text(data))
-        html = page.render()
-        (RESULTS / f'round-results-{ROUND}.html').write_text(html)
         page.main()
         print(f'Published shim summary: {SHIM_SUMMARY}')
         return

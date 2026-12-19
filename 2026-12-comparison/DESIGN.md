@@ -338,10 +338,15 @@ gap. Publish pairwise comparisons and spreads; if pairwise rules form a cycle,
 show the conflict rather than inventing a consistent total order. Equal speeds
 remain tied. Report differing planning/coding rankings, not an overall rank.
 
-comparison/page.py is the sole results page; do not redesign it. After every
-state change run python3 -m comparison.page. It reads site-state.json and
-ops-status.json under ~/.hermes/artifacts/test-comparison and writes
-site/index.html, served externally at http://192.168.50.100:18080/.
+comparison/page.py is the sole results page (owner redesign, 2026-12-18).
+After every state change run python3 -m comparison.page. It reads retained
+round evidence plus site-state.json and ops-status.json under
+~/.hermes/artifacts/test-comparison and writes ../docs/2026-12-comparison/index.html.
+GitHub Pages and the LAN server serve ../docs/; the live and final page is
+http://192.168.50.100:18080/2026-12-comparison/.
+Rows use native details/summary, grouped by current speed and model failures:
+Passed (>=30 tok/s and <=15 failures), Failed, Non-starters (gate out), Cloud.
+Superseded thinking-not-engaged results stay inside their model's disclosure.
 Per-model tuning records contain done, total=28, running, setup and note.
 Mark steps.tuning running during tuning. Controls use untuned defaults and
 are shown separately, never ranked. Scoring and ranking remain in

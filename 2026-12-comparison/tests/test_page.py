@@ -10,6 +10,9 @@ from comparison import page
 
 class PageTests(unittest.TestCase):
     def setUp(self):
+        evidence = patch.object(page, 'retained_data', return_value=None)
+        evidence.start()
+        self.addCleanup(evidence.stop)
         self.command = ''
         command = patch.object(page.subprocess, 'check_output', side_effect=lambda *a, **k: self.command)
         command.start()
@@ -261,7 +264,7 @@ class PageTests(unittest.TestCase):
                 for cell in cells[10:]:
                     self.assertEqual(actual[cell['cell_id']]['status'], 'pass')
                     self.assertEqual(actual[cell['cell_id']]['attempt_id'], cell['attempt_id'])
-                self.assertEqual(text.split('<div class=wrap><table>')[1].split('</table>')[0].count("title='level"), 576)
+                self.assertEqual(text.count("title='level"), 576)
                 if done:
                     self.assertEqual(sum(c['status'] == 'model_failure' for c in actual.values()), 10)
                     self.assertIn('48/48 done · 38 passed', text)
@@ -328,11 +331,11 @@ class PageTests(unittest.TestCase):
             self.assertIn('thinking on', text)
             self.assertIn('through the shim', text)
             self.assertIn('earlier thinking-off scores are superseded', text)
-            row = text.split('<b>Qwen4</b>', 1)[1].split('</tr>', 1)[0]
+            row = text.split('<td class=name><b>Qwen4</b>', 1)[1].split('</tr>', 1)[0]
             self.assertIn('16/16 done · 16 passed', row)
             self.assertIn('16/16 done · 12 passed', row)
             self.assertIn('pilot-shim/run', text)
-            prior_row = text.split(f'<b>{page.MODELS[0][0]}</b>', 1)[1].split('</tr>', 1)[0]
+            prior_row = text.split(f'<td class=name><b>{page.MODELS[0][0]}</b>', 1)[1].split('</tr>', 1)[0]
             self.assertIn('16/16 done · 16 passed', prior_row)
 
     def test_subjects_come_from_brief_and_unrun_subject_is_queued(self):
@@ -449,7 +452,7 @@ class PageTests(unittest.TestCase):
                 self.assertIn('4.0 min elapsed', banner)
                 self.assertIn(f'1 of {28 if kind == "tuning" else 2} done', banner)
                 self.assertIn('tuning' if kind == 'tuning' else 'initial gate', banner)
-                row = text.split('<b>Qwen4</b>')[1].split('</tr>')[0]
+                row = text.split('<td class=name><b>Qwen4</b>')[1].split('</tr>')[0]
                 self.assertIn('75.1 tok/s', row)
                 self.assertIn('75.1 tok/s · in', row)
                 self.assertIn('<b>passed</b>', row)

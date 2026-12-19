@@ -1,6 +1,6 @@
-"""The live results page: one table, one row per model, every step's status.
+"""The sole published results page: grouped native disclosures with live progress.
 
-Usage: python3 -m comparison.page        (writes ARTIFACTS/site/index.html)
+Usage: python3 -m comparison.page        (writes ../docs/2026-12-comparison/index.html)
 
 Inputs, all optional except the gate record:
   results/initial-gate-20261128.json     gate speeds (three-sample medians)
@@ -708,6 +708,65 @@ def scored_details(cells, setups, speeds, verdicts):
     return '\n'.join(out + ['</table>'])
 
 
+def grouped_results(models, controls, records, speeds, verdicts, bodies, retained=None):
+    """One native disclosure per model; thresholds use current scored cells only."""
+    groups = {name: [] for name in ('Passed', 'Failed', 'Non-starters', 'Cloud')}
+    pending = []
+    control_ids = {m for _, m in controls}
+    retained_rows = {}
+    if retained:
+        from . import publish_round
+        retained_rows = {kind: publish_round.shim_rows(retained, kind)[0] for kind, _ in FAMILIES}
+    for short, model in models + controls:
+        families = records.get(model, {})
+        failures = sum(c['status'] == 'model_failure'
+                       for cells in families.values() for c in cells)
+        speed = speeds.get(model)
+        excluded = verdicts.get(model, {}).get('verdict') == 'out'
+        group = ('Cloud' if model in control_ids else 'Non-starters' if excluded else
+                 'Failed' if failures > 15 or (speed is not None and speed < 30) else
+                 'Passed' if speed is not None else None)
+        scores = []
+        for family, label in FAMILIES:
+            runs = replicate_scores(families.get(family, []))
+            scores.append(label + ': ' + (', '.join(map(str, runs)) if runs else
+                                         'out at gate' if excluded else 'pending'))
+        summary = (f'<b>{_e(short)}</b> · ' + ' · '.join(scores) +
+                   f' · {failures} model failures · ' +
+                   (f'{speed:.3f} tok/s' if speed is not None else 'tok/s not measured'))
+        body = bodies.get(model, '')
+        if retained:
+            for kind, label in FAMILIES:
+                variants = [r for r in retained_rows[kind] if r[0] in
+                            (short, short + ' (shim)', short + ' (thinking not engaged)')]
+                if not variants:
+                    continue
+                body += f'<h3>{label} retained results</h3><div class=wrap><table><tr>' + ''.join(
+                    f'<th>{h}</th>' for h in ('Model', 'Rank', 'Levels passed per run (/16)',
+                    'Spread', 'Tokens/s', 'Median time per level', 'Setup')) + '</tr>'
+                body += ''.join('<tr>' + ''.join(f'<td>{_e(v)}</td>' for v in row) + '</tr>'
+                                for row in variants) + '</table></div>'
+        (groups[group] if group else pending).append(
+            f'<details class=model><summary>{summary}</summary>{body}</details>')
+    out = ['<p class=facts>Passed: at least 30 tok/s and at most 15 model failures. '
+           'Failed: under 30 tok/s or more than 15 model failures. '
+           'Subjects awaiting measurements remain pending, not failed. '
+           'Non-starters failed the entry gate. Cloud controls are unranked. '
+           'Scores are passed levels out of 16, in run order. Superseded thinking-not-engaged '
+           'results are retained inside their model, excluded from current scores and failures.</p>']
+    if pending:
+        out += ['<aside aria-label="Pending subjects"><p>Awaiting measurements / live progress</p>',
+                *pending, '</aside>']
+    for name, rows in groups.items():
+        out += [f'<section id="{name.lower().replace(" ", "-")}"><h2>{name}</h2>', *rows, '</section>']
+    return '\n'.join(out)
+
+
+def retained_data():
+    from . import publish_round
+    return publish_round.shim_data() if publish_round.SHIM_DATA.exists() else None
+
+
 def render():
     state = _load(ARTIFACTS / "site-state.json")
     ops = _load(ARTIFACTS / "ops-status.json")
@@ -757,6 +816,20 @@ def render():
             for cell in run['cells']:
                 if cell['status'] == 'running':
                     cell.update(status='queued', seconds=None)
+    retained = retained_data()
+    retained_records = {}
+    if retained:
+        retained_records = pilot_records([dict(r['cell'], status=r['status'], seconds=r['seconds'])
+                                         for r in retained['cells']], regrade=False)
+        # Retained classified evidence replaces historical thinking-off journals.
+        # New subjects and an actively running replacement keep their live records.
+        active_models = {c['model'] for c in live['cells']} if live else set()
+        scored.update({m: r for m, r in retained_records.items() if m not in active_models})
+        speeds.update({m: s for m, s in retained['speeds'].items() if m not in active_models})
+        verdicts = dict(retained['verdicts'], **verdicts)
+        for model, setup in retained['setups'].items():
+            if model not in active_models:
+                tuning[model] = dict(tuning.get(model, {}), **setup)
     check_html, _ = check_section(check, full_pilot, latest.get('check', {}).get('name', ''),
                                   latest.get('pilot', {}).get('name'))
     updated = dt.datetime.now().astimezone().strftime('%a %d %b %H:%M:%S %Z')
@@ -785,6 +858,10 @@ def render():
            ".sq.run{background:#1a73e8;outline:2px solid #1a73e8;outline-offset:1px}.gr{white-space:nowrap;line-height:0}"
            "td.fam{min-width:186px}td.runcell{background:var(--run)}tr.active td.name{box-shadow:inset 4px 0 #1a73e8}"
            ".out td.name{color:var(--mut)}.score{text-align:center}.sep td{border:0;padding:10px 0 4px;font-weight:600}",
+           "details.model{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:0 12px}"
+           "summary{cursor:pointer;padding:12px 0;font-variant-numeric:tabular-nums}"
+           "summary:hover{color:#1a73e8}summary:focus-visible{outline:2px solid #1a73e8}"
+           "details.model[open]{padding-bottom:12px}section>h2{margin:24px 0 8px}",
            "</style><body>",
            "<h1>Model comparison</h1>",
            f"<p class=facts>Updated {_e(updated)}. Reload to refresh. Local models on Adlerbot through Hermes; "
@@ -805,10 +882,9 @@ def render():
     head1 = ["<th rowspan=2>Model</th><th rowspan=2>Gate</th><th rowspan=2>Tuning</th>",
              "<th colspan=2>Pilot</th><th colspan=2>Scored round</th>"]
     head2 = [f"<th>{t}</th>" for _, t in FAMILIES] * 2
-    out += ["<div class=wrap><table>", "<tr>" + "".join(head1) + "</tr>", "<tr>" + "".join(head2) + "</tr>"]
+    table_head = '<div class=wrap><table><tr>' + ''.join(head1) + '</tr><tr>' + ''.join(head2) + '</tr>'
     active = None
-
-    rows_in, rows_out = [], []
+    bodies = {}
     for short, full in subjects():
         v = verdicts.get(full, {})
         out_model = v.get("verdict") == "out"
@@ -845,12 +921,7 @@ def render():
             if run:
                 busy, active = True, (step_name, short) + run
         css = "out" if out_model else "in active" if busy else "in"
-        (rows_out if out_model else rows_in).append(f"<tr class='{css}'>" + "".join(row) + "</tr>")
-    out += rows_in
-    if rows_out:
-        out.append("<tr class=sep><td colspan=7>Out at the gate</td></tr>")
-        out += rows_out
-    out.append("<tr class=sep><td colspan=7>Controls — reference models (not ranked)</td></tr>")
+        bodies[full] = table_head + f"<tr class='{css}'>" + ''.join(row) + '</tr></table></div>'
     for short, full in CONTROLS:
         row = [f"<td class=name><b>{_e(short)}</b></td>",
                "<td class=na><b>n/a</b><div class=note>not gated</div></td>",
@@ -864,9 +935,11 @@ def render():
         row += cells
         if run:
             active = ("Scored round", short) + run
-        out.append("<tr>" + "".join(row) + "</tr>")
-    out += ["</table></div>",
-            "<p class=facts>Each grid: one square per difficulty level (1 to 16, left to right), one row per run (the pilot has one run, the scored round three). "
+        bodies[full] = table_head + '<tr>' + ''.join(row) + '</tr></table></div>'
+    current_records = dict(scored)
+    current_records.update({m: r for m, r in control_records.items() if not retained or m not in retained_records})
+    out.append(grouped_results(subjects(), CONTROLS, current_records, speeds, verdicts, bodies, retained))
+    out += ["<p class=facts>Each grid: one square per difficulty level (1 to 16, left to right), one row per run (the pilot has one run, the scored round three). "
             "<i class='sq ok'></i> passed <i class='sq bad'></i> failed <i class='sq warn'></i> test fault "
             "<i class='sq run'></i> running now <i class='sq'></i> not run yet. "
             "Median is of three runs; a gap between two models counts only if it is larger than both spreads. "
@@ -895,22 +968,12 @@ def render():
                        f'<td>{_duration(classified.get("wall_seconds", cell.get("seconds")))}</td></tr>')
         out.append('</table>')
     out.append(_timing_table(state, runs))
-    final_cells = latest.get('scored', {}).get('cells', [])
-    from . import publish_round
-    if publish_round.SHIM_DATA.exists():
-        out.append(publish_round.shim_html(publish_round.shim_data()))
-    elif final_cells and all(c['status'] in ('pass', 'model_failure') for c in final_cells):
-        final_setups = {}
-        for cell in final_cells:
-            final_setups.update(_load(cell['source'] / 'setups.json'))
-        out.append(scored_details(final_cells + (control_runs[-1]['cells'] if control_runs else []),
-                                  final_setups, speeds, verdicts))
     return "\n".join(out).replace("@@NOW@@", _e(now))
 
 
 def main():
     import fcntl
-    site = ARTIFACTS / "site"
+    site = REPO.parent / 'docs' / REPO.name
     site.mkdir(parents=True, exist_ok=True)
     # Serialize runner-triggered one-shot renders and publish atomically.
     with (site / 'render.lock').open('a') as lock:

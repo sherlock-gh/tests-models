@@ -29,11 +29,14 @@ class OneShotPageTests(unittest.TestCase):
                 states.append(state)
                 return '<!doctype html><title>' + state + '</title>'
 
-            with patch.object(page, 'ARTIFACTS', root), patch.object(page, 'render', side_effect=render):
+            repo = root / '2026-12-comparison'
+            site = root / 'docs' / repo.name
+            with patch.object(page, 'ARTIFACTS', root), patch.object(page, 'REPO', repo), \
+                    patch.object(page, 'render', side_effect=render):
                 controls.execute(run)
             self.assertEqual(states, ['queued', 'provisional', 'provisional'])
-            self.assertEqual((root / 'site/index.html').read_text(),
+            self.assertEqual((site / 'index.html').read_text(),
                              '<!doctype html><title>provisional</title>')
-            self.assertFalse((root / 'site/index.html.tmp').exists())
-            self.assertEqual({p.name for p in (root / 'site').iterdir()},
+            self.assertFalse((site / 'index.html.tmp').exists())
+            self.assertEqual({p.name for p in site.iterdir()},
                              {'index.html', 'render.lock'})
