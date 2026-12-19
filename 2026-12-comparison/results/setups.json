@@ -1,0 +1,118 @@
+{
+  "TensorFold/Laguna-S-2.1-MLX-4bit": {
+    "setup": {
+      "context": {"context_length": 1048576},
+      "thinking": {"request_overrides": {"reasoning_effort": "none", "extra_body": {"chat_template_kwargs": {"enable_thinking": false}}}},
+      "sampling": {"request_overrides": {"temperature": 0}},
+      "session": {}, "subagents": {}
+    },
+    "status": "inconclusive",
+    "tokens_per_second": 46.256365272249276,
+    "tuning_run_id": "retune-no-greedy-thinking-20261130T1714",
+    "candidate": 4
+  },
+  "mlx-community/KAT-Coder-V2.5-Dev-OptiQ-4bit": {
+    "setup": {
+      "context": {"context_length": 82189},
+      "thinking": {"request_overrides": {"reasoning_effort": "none", "extra_body": {"chat_template_kwargs": {"enable_thinking": false}}}},
+      "sampling": {"request_overrides": {"temperature": 0}},
+      "session": {}, "subagents": {}
+    },
+    "status": "inconclusive",
+    "tokens_per_second": 69.45939924523167,
+    "tuning_run_id": "tuning-20261130T033740-streamed-usage",
+    "candidate": 0
+  },
+  "mlx-community/Qwen3.8-27B-4bit": {
+    "setup": {
+      "context": {"context_length": 86662},
+      "thinking": {"request_overrides": {"reasoning_effort": "medium", "extra_body": {"chat_template_kwargs": {"enable_thinking": true, "reasoning_effort": "medium"}}}},
+      "sampling": {"request_overrides": {"temperature": 1.0, "top_p": 0.95, "extra_body": {"top_k": 20}}},
+      "session": {}, "subagents": {}
+    },
+    "status": "frozen",
+    "tokens_per_second": 21.72228785859679,
+    "tuning_run_id": "retune-no-greedy-thinking-20261130T1714",
+    "candidate": 2
+  },
+  "mlx-community/gemma-4-31b-it-4bit": {
+    "setup": {
+      "context": {"context_length": 262144},
+      "thinking": {"request_overrides": {"reasoning_effort": null, "extra_body": {"chat_template_kwargs": {"enable_thinking": true}}}},
+      "sampling": {"request_overrides": {"temperature": 1.0, "top_p": 0.95, "extra_body": {"top_k": 64}}},
+      "session": {}, "subagents": {}
+    },
+    "status": "frozen",
+    "tokens_per_second": 18.220952140753656,
+    "tuning_run_id": "retune-no-greedy-thinking-20261130T1714",
+    "candidate": 1
+  },
+  "inkling-2-mini": {
+    "route": {
+      "base_url": "http://127.0.0.1:18084/v1",
+      "upstream": "http://192.168.40.110:8080/api/chat",
+      "shim": "comparison.qwen4_shim",
+      "num_ctx": 65536,
+      "default_think": "max",
+      "verification": "results/sponsor-ruling-inkling-holdouts-20261215.md"
+    },
+    "setup": {
+      "context": {
+        "context_length": 65536
+      },
+      "thinking": {
+        "request_overrides": {
+          "extra_body": {
+            "think": "max"
+          }
+        }
+      },
+      "sampling": {},
+      "session": {},
+      "subagents": {}
+    },
+    "status": "frozen",
+    "tokens_per_second": 54.24620279055244,
+    "tuning_run_id": "tuning-inkling-shim-20261215",
+    "candidate": 6,
+    "holdouts": [
+      "/Users/sherlock/.hermes/artifacts/test-comparison/tuning-inkling-shim-20261215/candidate-6-holdouts-65536/subject-0/holdout-6-planning-small",
+      "/Users/sherlock/.hermes/artifacts/test-comparison/tuning-inkling-shim-20261215/candidate-6-holdouts-65536/subject-0/holdout-6-planning-large",
+      "/Users/sherlock/.hermes/artifacts/test-comparison/tuning-inkling-shim-20261215/candidate-6-coding-redo-65536/subject-0/holdout-6-coding-small",
+      "/Users/sherlock/.hermes/artifacts/test-comparison/tuning-inkling-shim-20261215/candidate-6-coding-redo-65536/subject-0/holdout-6-coding-large"
+    ]
+  },
+  "qwen3.8-flash-next:125b-mlx": {
+    "route": {"base_url": "http://127.0.0.1:18084/v1", "upstream": "http://192.168.40.110:8080/api/chat", "shim": "comparison.qwen4_shim", "num_ctx": 87772, "default_think": "xhigh", "verification": "results/sponsor-ruling-flash-shim-retune-20261216.md"},
+    "setup": {
+      "context": {"context_length": 87772},
+      "thinking": {"request_overrides": {"extra_body": {"think": "xhigh"}}},
+      "sampling": {"request_overrides": {"temperature": 1.0, "top_p": 0.95, "presence_penalty": 0.0, "extra_body": {"top_k": 20, "min_p": 0.0, "repeat_penalty": 1.0}}},
+      "session": {}, "subagents": {}
+    },
+    "status": "frozen",
+    "tokens_per_second": 35.50116495415367,
+    "tuning_run_id": "tuning-flash-shim-20261216",
+    "candidate": 5,
+    "evidence": "/Users/sherlock/.hermes/artifacts/test-comparison/tuning-flash-shim-20261216/finished.json",
+    "holdouts": [
+      "/Users/sherlock/.hermes/artifacts/test-comparison/tuning-flash-shim-20261216/subject-0/holdout-5-planning-small",
+      "/Users/sherlock/.hermes/artifacts/test-comparison/tuning-flash-shim-20261216/subject-0/holdout-5-planning-large",
+      "/Users/sherlock/.hermes/artifacts/test-comparison/tuning-flash-shim-20261216/subject-0/holdout-5-coding-small",
+      "/Users/sherlock/.hermes/artifacts/test-comparison/tuning-flash-shim-20261216/subject-0/holdout-5-coding-large"
+    ]
+  },
+  "qwen4:35b-a3b-nvfp4": {
+    "route": {"base_url": "http://127.0.0.1:18084/v1", "upstream": "http://192.168.40.110:8080/api/chat", "shim": "comparison.qwen4_shim", "num_ctx": 65536, "default_think": "xhigh", "control": "request_overrides.extra_body.think (boolean or level); overrides reasoning_effort", "verification": "results/sponsor-ruling-qwen4-retune-20261208.md", "retuning": "candidate 3 frozen; shim smoke pending"},
+    "setup": {
+      "context": {"context_length": 65536},
+      "thinking": {"request_overrides": {"extra_body": {"think": "xhigh"}}},
+      "sampling": {"request_overrides": {"temperature": 1.0, "top_p": 0.95, "presence_penalty": 0.0}},
+      "session": {}, "subagents": {}
+    },
+    "status": "frozen",
+    "tokens_per_second": 73.23614093375926,
+    "tuning_run_id": "tuning-qwen4-shim-20261208",
+    "candidate": 3
+  }
+}
