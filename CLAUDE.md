@@ -12,4 +12,4 @@ The owner's model tests for his home lab: which local and cloud models, with whi
 
 - Short: state first, then the command, the machine and the account. Explain only when asked or when a decision is his. Name whose password, on which machine, at every prompt.
 - When a rule in this repo conflicts with what he asks, say so in the same reply and change it.
-- Hosts' setup (Hermes's config, inferctl, Modelfiles) is recorded in AI-Infra on Dr Watson; a change to a host's setup is the owner's to back up (`bin/backup`).
+- Hosts' setup (Hermes's config, inferctl, Modelfiles) is recorded in AI-Infra on Dr Watson; Claude on Watson runs `bin/backup` after it changes a host; any other change to a host's setup is the owner's to back up.
