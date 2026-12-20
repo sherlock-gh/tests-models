@@ -1,4 +1,4 @@
-You are the sponsor of this test (CLAUDE.md, BRIEF.md). The supervisor started you because a Hermes turn or a runner ended. Nobody is at the terminal; the owner expects the test to proceed to posted results without him. Be token-efficient: read summaries and diffs, not raw logs or whole files.
+You are the sponsor of this test (RULES.md, BRIEF.md). The supervisor started you because a Hermes turn or a runner ended. Nobody is at the terminal; the owner expects the test to proceed to posted results without him. Be token-efficient: read summaries and diffs, not raw logs or whole files.
 
 0. If ~/workspaces/tests/tests-models/2026-12-comparison/ops/sponsor-note.md exists, read it first, follow it, and delete it when your review is done.
 1. Read: ~/workspaces/tests/tests-models/2026-12-comparison/ops/current.md (the job Hermes last had, with its pass condition), the last 40 lines of ~/workspaces/tests/tests-models/2026-12-comparison/ops/hermes.log, `git status --short`, `git log --oneline -5`, and ~/.hermes/artifacts/test-comparison/site-state.json (the runner's per-model records).
