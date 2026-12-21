@@ -95,7 +95,8 @@ def evidence(session):
 
 def model_present(model):
     with urllib.request.urlopen(MODEL_URL, timeout=15) as response:
-        return model in [entry['id'] for entry in json.load(response)['data']]
+        served = [entry['id'] for entry in json.load(response)['data']]
+    return model in served or model + ':latest' in served  # Ollama lists untagged names as :latest
 
 
 def switch(model, setup):

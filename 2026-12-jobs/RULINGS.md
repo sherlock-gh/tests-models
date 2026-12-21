@@ -25,3 +25,23 @@ Three builder sessions in a row failed to wire test 3's runner machinery (worker
 - **Liveness:** a job with no new output or token growth for 10 minutes is ended and recorded as a stall for the sponsor to rule on. The same 300k completion-token backstop for every model.
 - **Record:** one JSON line per job in `runs/<round>/results.jsonl` (job, model, setup, timings, tokens, grade or packet id, exit, evidence paths). The sponsor classifies failures.
 - **Checks before use:** unit tests with a stub `hermes` on Sherlock; then one real job on the model Adlerbot already serves.
+
+## 2026-12-21: practice round (smoke)
+
+Every subject went through all five kinds of job on the real Hermes, tools and engine path. No subject's tool calls touched the keys or the repository.
+
+- **Inkling never ran:** test fault. Ollama lists it as `inkling-2-mini:latest`, and the served-model check wanted the exact name. Fixed (an untagged name also matches `:latest`); its practice jobs are rerun on their own.
+- **Flash-next review used up Hermes's 150 turns** re-checking the same code: model failure. Scored rounds use the same turn limit for every model.
+- **Gemma wrote no writing draft:** test fault, not counted. It rightly refused, because the synthetic practice excerpt is not a will. Scored writing uses the real documents.
+- **Review findings unresolved for every model:** as designed. The checker matches exact (location, claim) pairs, so a finding worded its own way waits for blind sponsor adjudication. In practice every reviewer named the planted line 4 defect, and every coder's fix passed.
+- **Adlerbot can't be put back on the trio:** inferctl refuses the name `glimmer+qwen4+gemma`, because model names may not contain `+`; `inferctl reset` fails the same way. Only the owner or Claude on Watson can fix this on Adlerbot. Rounds still work, because each subject is served alone.
+
+## 2026-12-21: no tuning in round 1
+
+`inferctl engines` lists no settings for any engine, so there are no sampling, reasoning or context candidates to tune through the only control the brief allows. Every subject runs as served, and the Qwen4 coder as served. Tuning waits until an engine exposes settings.
+
+## 2026-12-21: round 1 size and freeze
+
+Practice minutes per job ranged from Qwen4 (≈0.2–1 min) to Qwen3.8 27B (5–35 min). Scaled to a scored run of 3 debugging, 3 review, 1 research, 2 analysis and 2 writing jobs, three repetitions project to about 17 hours for the five subjects timed, before Inkling and the longer real documents. The design's full counts fit in about two days, so they are approved unchanged: 3 repetitions of every scored item.
+
+Frozen for round 1: items and keys as in the rulings above, subjects as served, Hermes's turn limit and the runner at this commit. Round 1 is the baseline, so it carries no change under test. Expected observation: each kind separates at least one pair of subjects by more than both their spreads; a kind that does not is reported as not separating.
