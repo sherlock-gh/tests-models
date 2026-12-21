@@ -104,7 +104,8 @@ def t3_setup(short):
     m = re.search(r'data-model="' + re.escape(short) + r'">.*?<td class=name>.*?</b>(?:</button>)?<div class=note>(.*?)</div>', page, re.S)
     if not m:
         return ''
-    return html.unescape(m.group(1)).split('; llama.cpp')[0].split('; earlier')[0]
+    text = html.unescape(m.group(1)).split('; llama.cpp')[0].split('; earlier')[0]
+    return text.replace('temperature ', 'temp: ').replace('reasoning_effort=', 'reasoning: ')
 
 
 def state(job):
