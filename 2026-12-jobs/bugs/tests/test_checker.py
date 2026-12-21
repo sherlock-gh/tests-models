@@ -64,6 +64,26 @@ class Checks(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 checker.prepare('pascal', workspace)
 
+    def test_sponsor_rulings(self):
+        key = {'status': 'frozen', 'defects': ['d1'], 'mappings': [
+            {'location': 'line 1', 'claim': 'bad', 'defect': 'd1'}]}
+        finding = {'location': 'line 2', 'claim': 'same defect'}
+        ruling = {**finding, 'defect': 'd1', 'evidence': 'sponsor reviewed source'}
+        self.assertIsNone(checker.grade_review([finding], key, {'d1': False})['score'])
+        result = checker.grade_review([finding, finding], key, {'d1': True}, [ruling])
+        self.assertEqual((result['named'], result['fixed'], result['score']), (1, 1, 2))
+        result = checker.grade_review([finding], key, {'d1': False}, [{**ruling, 'defect': None}])
+        self.assertEqual((result['false'], result['score']), (1, -1))
+        for rulings, findings in [
+            ([ruling, ruling], [finding]),
+            ([{**ruling, 'defect': 'unknown'}], [finding]),
+            ([{**ruling, 'evidence': ' '}], [finding]),
+            ([ruling], []),
+            ([{**ruling, 'location': 'line 1', 'claim': 'bad'}], [finding]),
+        ]:
+            with self.subTest(rulings=rulings, findings=findings), self.assertRaises(ValueError):
+                checker.grade_review(findings, key, {'d1': False}, rulings)
+
     def test_matching(self):
         key = {'status': 'frozen', 'defects': ['d1', 'd2'], 'mappings': [
             {'location': 'line 1', 'claim': 'bad', 'defect': 'd1'},

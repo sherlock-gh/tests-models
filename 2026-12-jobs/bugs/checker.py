@@ -77,7 +77,7 @@ def check_fix(item, submission, scratch, timeout=10):
         return {'status': 'test_fault', 'passed': None}
 
 
-def grade_review(findings, key, fixed):
+def grade_review(findings, key, fixed, rulings=()):
     """Match exact sponsor-approved (location, claim) pairs; never guess semantics.
 
     Unknown findings need blind adjudication; duplicates count once. Key maps pairs
@@ -96,6 +96,20 @@ def grade_review(findings, key, fixed):
         mapping[pair] = row['defect']
     if set(x for x in mapping.values() if x is not None) != defects:
         raise ValueError('every defect needs a mapping')
+    # Adjudications are separate from the frozen key and may only resolve a
+    # previously unknown submitted pair. Each carries its sponsor evidence.
+    adjudicated = {}
+    for ruling in rulings:
+        if not isinstance(ruling, dict) or set(ruling) != {'location', 'claim', 'defect', 'evidence'}:
+            raise ValueError('invalid sponsor ruling')
+        if any(not isinstance(ruling[k], str) or not ruling[k].strip()
+               for k in ('location', 'claim', 'evidence')):
+            raise ValueError('invalid sponsor ruling')
+        pair = (ruling['location'], ruling['claim'])
+        defect = ruling['defect']
+        if pair in mapping or pair in adjudicated or (defect is not None and defect not in defects):
+            raise ValueError('invalid sponsor ruling')
+        adjudicated[pair] = defect
     named, false, unresolved = set(), set(), []
     seen = set()
     for finding in findings:
@@ -105,12 +119,14 @@ def grade_review(findings, key, fixed):
         if pair in seen:
             continue
         seen.add(pair)
-        if pair not in mapping:
+        if pair not in mapping and pair not in adjudicated:
             unresolved.append(finding)
-        elif mapping[pair] is None:
+        elif (mapping if pair in mapping else adjudicated)[pair] is None:
             false.add(pair)
         else:
-            named.add(mapping[pair])
+            named.add((mapping if pair in mapping else adjudicated)[pair])
+    if set(adjudicated) - seen:
+        raise ValueError('sponsor ruling does not match a submitted finding')
     if set(fixed) != defects or any(type(v) is not bool for v in fixed.values()):
         raise ValueError('fixed results must cover each defect')
     result = {'named': len(named), 'missed': len(defects - named), 'false': len(false),
