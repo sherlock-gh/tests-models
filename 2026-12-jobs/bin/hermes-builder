@@ -1,4 +1,5 @@
 #!/bin/sh
 # Hermes as this test's builder: GPT Terra, the owner-chosen non-subject model (BRIEF.md).
-# Hermes's global default (the Adlerbot host) stays untouched; pass any other hermes args.
-exec hermes -m gpt-6.1-terra --provider openai-codex "$@"
+# The `builder` profile is a clone of Hermes's own setup without delegation.model, so the builder's
+# sub-agents run on Terra too, never on a subject. Pass any other hermes args.
+exec hermes -p builder -m gpt-6.1-terra --provider openai-codex "$@"
