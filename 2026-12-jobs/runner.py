@@ -275,6 +275,7 @@ def main():
     parser.add_argument('--kind', choices=['debugging', 'review', 'analysis', 'research', 'writing'])
     parser.add_argument('--item')
     parser.add_argument('--smoke', action='store_true')
+    parser.add_argument('--resume', action='store_true', help="skip jobs that already have a result in this round's results.jsonl")
     parser.add_argument('--already-serving', action='store_true', help='verification only: do not switch model')
     parser.add_argument('--setup', type=Path, help='JSON mapping models to inferctl engine and settings')
     args = parser.parse_args()
@@ -288,8 +289,17 @@ def main():
     root.mkdir(parents=True, mode=0o700, exist_ok=True)
     kinds = [args.kind] if args.kind else ['debugging', 'review', 'research', 'analysis', 'writing']
     items = {'debugging': ['get_factors'] if args.smoke else ['to_base', 'find_in_sorted', 'max_sublist_sum'], 'review': ['sieve'] if args.smoke else ['gcd', 'powerset', 'levenshtein'], 'research': ['smoke' if args.smoke else 'property'], 'analysis': ['will'] if args.smoke else ['will', 'trust'], 'writing': ['will'] if args.smoke else ['will', 'trust']}
+    done = set()
+    if args.resume and (root / 'results.jsonl').exists():
+        for line in (root / 'results.jsonl').read_text().splitlines():
+            row = json.loads(line) if line.strip() else {}
+            if 'kind' in row and 'forbidden path in tool call' not in row.get('error', ''):
+                done.add((row['model'], row['kind'], row['item'], int(re.search(r'-r(\d+)-', row['job']).group(1))))
     for model in models:
         setup = setups.get(model, {})
+        if done and all((model, kind, item, rep) in done for kind in kinds
+                        for item in ([args.item] if args.item else items[kind]) for rep in range(1, 2 if args.smoke else 4)):
+            continue
         try:
             if args.already_serving:
                 subprocess.run(['inferctl', 'verify'], check=True)
@@ -300,6 +310,8 @@ def main():
             for kind in kinds:
                 for item in ([args.item] if args.item else items[kind]):
                     for repetition in range(1, 2 if args.smoke else 4):
+                        if (model, kind, item, repetition) in done:
+                            continue
                         for attempt in range(2):
                             ident = kind + '-' + item + '-r' + str(repetition) + '-' + secrets.token_hex(6)
                             outcome = job(root, ident, kind, item, model, setup, args.smoke, setups.get(QWEN, {}))

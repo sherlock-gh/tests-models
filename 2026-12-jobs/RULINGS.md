@@ -45,3 +45,7 @@ Every subject went through all five kinds of job on the real Hermes, tools and e
 Practice minutes per job ranged from Qwen4 (≈0.2–1 min) to Qwen3.8 27B (5–35 min). Scaled to a scored run of 3 debugging, 3 review, 1 research, 2 analysis and 2 writing jobs, three repetitions project to about 17 hours for the five subjects timed, before Inkling and the longer real documents. The design's full counts fit in about two days, so they are approved unchanged: 3 repetitions of every scored item.
 
 Frozen for round 1: items and keys as in the rulings above, subjects as served, Hermes's turn limit and the runner at this commit. Round 1 is the baseline, so it carries no change under test. Expected observation: each kind separates at least one pair of subjects by more than both their spreads; a kind that does not is reported as not separating.
+
+## 2026-12-21: round 1 paused, then resumed
+
+The owner needed Adlerbot, so round 1 was stopped after 81 jobs; the job in progress (Qwen3.8-27B, review levenshtein, run 1) was lost and runs again. The runner gained `--resume`, which skips jobs that already have a result in the round's `results.jsonl`, so a resumed round does the same jobs as an unbroken one. Nothing else changed.

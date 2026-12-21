@@ -188,11 +188,13 @@ def next_job(mid, jobs):
 def render(round_name):
     jobs = load(round_name)
     log = ARTIFACTS / f'{round_name}.log'
-    finished = log.exists() and 'runner exit' in log.read_text()
+    lines = [l for l in log.read_text().splitlines() if l.strip()] if log.exists() else []
+    paused = bool(lines) and lines[-1].startswith('paused')
+    finished = not paused and any(l.startswith('runner exit') for l in lines)
     planned = sum(len(items) for _, _, items in KINDS) * RUNS * len(MODELS)
     names = {mid: short for short, mid in MODELS}
     current = None
-    if not finished and jobs:
+    if not finished and not paused and jobs:
         current = next((mid for _, mid in MODELS if next_job(mid, jobs) and
                         any(j['model'] == mid for j in jobs) and mid == jobs[-1]['model']), None)
         if current is None:  # the last model finished; the next in order has started
@@ -202,11 +204,11 @@ def render(round_name):
     last = jobs[-1] if jobs else None
     now = dt.datetime.now().astimezone()
     step_state = {s: 'done' for s in STEPS[:3]}
-    step_state['round 1'] = 'done' if finished else 'running'
+    step_state['round 1'] = 'done' if finished else '' if paused else 'running'
     steps = ''.join(f"<span class='{step_state.get(s, '')}'>{'✓ ' if step_state.get(s) == 'done' else ''}{e(s)}</span>"
                     for s in STEPS)
     status = [f"<div><b>Running now:</b> " + (f"{e(names[current])} · {e(running[0])} {e(running[1])}, run {running[2]}"
-                                              if running else 'round 1 finished' if finished else 'not started') + '</div>',
+                                              if running else 'paused by the owner; resumes where it stopped' if paused else 'round 1 finished' if finished else 'not started') + '</div>',
               f"<div><b>Done:</b> {len(jobs)} of {planned} jobs</div>"]
     if last:
         status.append(f"<div><b>Last finished:</b> {e(names.get(last['model'], last['model']))} · {e(last['kind'])} "
