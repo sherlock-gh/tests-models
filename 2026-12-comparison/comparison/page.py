@@ -729,88 +729,15 @@ def model_details(pilot, scored, setup):
     return '\n'.join(out)
 
 
-# Test 4 (2026-12-jobs): its round's results, shown as more columns of this table.
-JOBS = Path.home() / '.hermes/artifacts/2026-12-jobs'
-JOBS_ROUND = 'round1'
-JOB_KINDS = [('debugging', 'Debugging'), ('review', 'Review'), ('analysis', 'Analysis'),
-             ('research', 'Research'), ('writing', 'Writing')]
-JOB_ITEMS = {'debugging': 3, 'review': 3, 'analysis': 2, 'research': 1, 'writing': 2}  # items per run; 3 runs
-JOB_IDS = {'hf.co/ggml-org/Muse-Glimmer-1.5-30B-GGUF:Q4_K_M': 'muse-glimmer-1.5'}  # page id -> jobs runner id
-JOB_MODELS = ['muse-glimmer-1.5', 'qwen4:35b-a3b-nvfp4', 'mlx-community/Qwen3.8-27B-4bit',
-              'qwen3.8-flash-next:125b-mlx', 'mlx-community/gemma-4-31b-it-4bit', 'inkling-2-mini']
-
 GRID_HEADER = ('<tr><th rowspan=2>Model</th><th rowspan=2>Gate</th><th rowspan=2>Tuning</th>'
-               '<th colspan=2>Pilot</th><th colspan=2>Scored round</th>'
-               f'<th colspan={len(JOB_KINDS)}>Jobs · round 1</th></tr>'
-               '<tr><th>Planning</th><th>Coding</th><th>Planning</th><th>Coding</th>'
-               + ''.join(f'<th>{label}</th>' for _, label in JOB_KINDS) + '</tr>')
-
-
-def job_results():
-    path = JOBS / 'runs' / JOBS_ROUND / 'results.jsonl'
-    if not path.exists():
-        return []
-    return [j for j in (json.loads(line) for line in path.read_text().splitlines() if line.strip()) if 'kind' in j]
-
-
-def job_cells(model, jobs):
-    """One cell per kind of job: the script-made score of each run so far, minutes and failures."""
-    model = JOB_IDS.get(model, model)
-    if model not in JOB_MODELS:
-        return ''.join('<td class=na><b>—</b><div class=note>not in this test</div></td>' for _ in JOB_KINDS)
-    cells = []
-    for kind, _ in JOB_KINDS:
-        mine = [j for j in jobs if j['model'] == model and j['kind'] == kind]
-        planned = JOB_ITEMS[kind] * 3
-        if not mine:
-            cells.append(f'<td class=na><b>waiting</b><div class=note>0 of {planned} jobs</div></td>')
-            continue
-        runs = {}
-        for j in mine:
-            m = re.search(r'-r(\d+)-', j['job'])
-            runs.setdefault(int(m.group(1)) if m else 0, []).append(j)
-        if kind == 'debugging':
-            main = ', '.join(str(sum(bool((j.get('grade') or {}).get('passed')) for j in r)) for _, r in sorted(runs.items()))
-            main += f" /{JOB_ITEMS[kind]}"
-        elif kind == 'review':
-            main = 'fixed ' + ', '.join(str(sum(bool((j.get('fix') or {}).get('passed')) for j in r))
-                                        for _, r in sorted(runs.items())) + f" /{JOB_ITEMS[kind]}"
-        elif kind == 'analysis':
-            main = ', '.join(str(sum((j.get('grade') or {}).get('score', 0) for j in r)) for _, r in sorted(runs.items())) + ' /20'
-        else:
-            main = f"{sum(1 for j in mine if j.get('packet_id'))} to judge blind"
-        minutes = sorted(sum(s.get('elapsed_seconds', 0) for s in j.get('stages', [])) / 60 for j in mine)
-        failed = sum(1 for j in mine if j.get('error'))
-        note = f"{len(mine)} of {planned} jobs · median {minutes[len(minutes) // 2]:.1f} min"
-        if failed:
-            note += f" · {failed} not finished"
-        if kind == 'review':
-            note += ' · findings to judge blind'
-        cells.append(f'<td class={"ok" if len(mine) == planned else "na"}><b>{_e(main)}</b><div class=note>{_e(note)}</div></td>')
-    return ''.join(cells)
-
-
-def jobs_progress(jobs):
-    planned = sum(JOB_ITEMS.values()) * 3 * len(JOB_MODELS)
-    log = JOBS / f'{JOBS_ROUND}.log'
-    names = {JOB_IDS.get(full, full): short for short, full in subjects()}
-    if log.exists() and 'runner exit' in log.read_text():
-        now = ' Round finished.'
-    else:
-        now = f" Running now: {names.get(jobs[-1]['model'], jobs[-1]['model'])}." if jobs else ''
-    return (f'<p class=facts><b>Jobs · round 1:</b> {len(jobs)} of {planned} jobs done.{_e(now)} '
-            'Each model does every job 3 times, one model at a time. Debugging: published bugs, checked by hidden tests '
-            '(bugs fixed per run). Review: the model reviews planted bugs and a fixed Qwen4 coder fixes them '
-            '(bugs fixed per run; the review findings are judged blind at the end). Analysis: 10 questions each on a will '
-            'and a trust (correct per run, /20). Research (a BC tax question) and Writing (will and trust profiles) are '
-            'judged blind at the end. A review and its fix count as one job.</p>')
+               '<th colspan=2>Pilot</th><th colspan=2>Scored round</th></tr>'
+               '<tr><th>Planning</th><th>Coding</th><th>Planning</th><th>Coding</th></tr>')
 
 
 def grouped_results(models, controls, records, speeds, verdicts, bodies, retained,
                     summaries):
     """Grouped model rows that shrink to their name; each model's run details follow the table."""
     groups = {name: [] for name in ('Running / pending', 'Passed', 'Failed', 'Non-starters', 'Cloud')}
-    jobs = job_results()
     control_ids = {m for _, m in controls}
     retained_rows = {}
     if retained:
@@ -837,7 +764,7 @@ def grouped_results(models, controls, records, speeds, verdicts, bodies, retaine
                     'Spread', 'Tokens/s', 'Median time per level', 'Setup')) + '</tr>'
                 body += ''.join('<tr>' + ''.join(f'<td>{_e(v)}</td>' for v in row) + '</tr>'
                                 for row in variants) + '</table></div>'
-        summary = summaries[model].replace('</tr>', job_cells(model, jobs) + '</tr>', 1)
+        summary = summaries[model]
         group_id = group.lower().replace(' / ', '-').replace(' ', '-')
         button = ('<button type=button class=toggle aria-expanded=true '
                   'onclick="const b=this.closest(\'tbody\');b.classList.toggle(\'shut\');'
@@ -853,7 +780,6 @@ def grouped_results(models, controls, records, speeds, verdicts, bodies, retaine
            'Scores are passed levels out of 16, in run order. Click a model to shrink its row to its name, '
            'or a group to hide its models. Run details and superseded thinking-not-engaged results '
            'are below the table, excluded from current scores and failures.</p>',
-           jobs_progress(jobs),
            '<div class=wrap><table id=results><thead>' + GRID_HEADER + '</thead>']
     details = []
     for name, rows in groups.items():
@@ -863,7 +789,7 @@ def grouped_results(models, controls, records, speeds, verdicts, bodies, retaine
         button = ('<button type=button class=toggle aria-expanded=true '
                   f'onclick="document.querySelectorAll(\'tbody[data-group={group_id}]\').forEach(b=>b.hidden=!b.hidden);'
                   'this.setAttribute(\'aria-expanded\',String(this.getAttribute(\'aria-expanded\')!==\'true\'))">')
-        out += [f'<tbody id="{group_id}"><tr class=sep><td colspan={7 + len(JOB_KINDS)}>{button}{name}</button></td></tr></tbody>',
+        out += [f'<tbody id="{group_id}"><tr class=sep><td colspan=7>{button}{name}</button></td></tr></tbody>',
                 *(row for row, _ in rows)]
         details += [detail for _, detail in rows]
     ranking = []
