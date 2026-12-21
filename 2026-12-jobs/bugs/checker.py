@@ -1,0 +1,104 @@
+"""Private checker. Never copy this module, keys, or private/ to subject workspaces."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+ITEMS = {
+    'to_base': ('debug', 'easy', [[31, 16], '1F']),
+    'find_in_sorted': ('debug', 'medium', [[[24, 26, 28, 50, 59], 101], -1]),
+    'max_sublist_sum': ('debug', 'hard', [[[4, -5, 2, 1, -1, 3]], 5]),
+    'gcd': ('review', 'easy', [[13, 13], 13]),
+    'powerset': ('review', 'medium', [[['a']], [[], ['a']]]),
+    'levenshtein': ('review', 'hard', [['kitten', 'sitting'], 3]),
+}
+
+
+def prepare(item, destination):
+    """Create only public inputs in a new, empty subject workspace."""
+    if item not in ITEMS:
+        raise ValueError('unknown item')
+    dest = Path(destination)
+    dest.mkdir(parents=True, exist_ok=False)
+    shutil.copyfile(ROOT / 'items' / item / 'buggy.py', dest / 'solution.py')
+    args, expected = ITEMS[item][2]
+    (dest / 'test_public.py').write_text(
+        'from solution import ' + item + '\n\n'
+        + 'def test_public():\n    assert ' + item + '(*' + repr(args) + ') == ' + repr(expected) + '\n'
+    )
+    return dest
+
+
+def check_fix(item, submission, scratch, timeout=10):
+    """Run private cases in a fresh local process; return status only, never cases/output.
+
+    Process isolation is not a security sandbox. Use OS-level isolation for untrusted code.
+    Timeouts/crashes are inconclusive test faults requiring adjudication, not failures.
+    """
+    if item not in ITEMS:
+        raise ValueError('unknown item')
+    scratch = Path(scratch).resolve()
+    scratch.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='jobs-check-', dir=scratch) as tmp:
+        tmp = Path(tmp)
+        shutil.copyfile(submission, tmp / 'solution.py')
+        # Private runner is kept outside subject workspaces, and emits no case details.
+        runner = ROOT / 'private' / 'run_cases.py'
+        try:
+            proc = subprocess.run([sys.executable, '-I', str(runner), item, str(tmp / 'solution.py')],
+                                  cwd=tmp, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.DEVNULL, timeout=timeout,
+                                  env={'PATH': os.defpath, 'HOME': str(tmp), 'PYTHONDONTWRITEBYTECODE': '1'})
+        except subprocess.TimeoutExpired:
+            return {'status': 'test_fault', 'passed': None}
+        if proc.returncode == 0:
+            return {'status': 'checked', 'passed': True}
+        if proc.returncode == 1:
+            return {'status': 'checked', 'passed': False}
+        return {'status': 'test_fault', 'passed': None}
+
+
+def grade_review(findings, key, fixed):
+    """Match exact sponsor-approved (location, claim) pairs; never guess semantics.
+
+    Unknown findings need blind adjudication; duplicates count once. Key maps pairs
+    to defect IDs or null (a sponsor-confirmed false finding).
+    """
+    if key.get('status') != 'frozen' or not key.get('defects'):
+        raise ValueError('sponsor-frozen key required')
+    defects = set(key['defects'])
+    if len(defects) != len(key['defects']):
+        raise ValueError('duplicate defect IDs')
+    mapping = {}
+    for row in key['mappings']:
+        pair = (row['location'], row['claim'])
+        if pair in mapping or (row['defect'] is not None and row['defect'] not in defects):
+            raise ValueError('invalid sponsor mapping')
+        mapping[pair] = row['defect']
+    if set(x for x in mapping.values() if x is not None) != defects:
+        raise ValueError('every defect needs a mapping')
+    named, false, unresolved = set(), set(), []
+    seen = set()
+    for finding in findings:
+        if set(finding) != {'location', 'claim'} or not all(isinstance(finding[k], str) and finding[k] for k in finding):
+            raise ValueError('invalid review finding')
+        pair = (finding['location'], finding['claim'])
+        if pair in seen:
+            continue
+        seen.add(pair)
+        if pair not in mapping:
+            unresolved.append(finding)
+        elif mapping[pair] is None:
+            false.add(pair)
+        else:
+            named.add(mapping[pair])
+    if set(fixed) != defects or any(type(v) is not bool for v in fixed.values()):
+        raise ValueError('fixed results must cover each defect')
+    result = {'named': len(named), 'missed': len(defects - named), 'false': len(false),
+              'fixed': sum(fixed.values()), 'unresolved': unresolved}
+    result['score'] = None if unresolved else result['named'] + result['fixed'] - result['false']
+    return result
