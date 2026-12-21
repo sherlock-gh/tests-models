@@ -1,6 +1,8 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
+import socket
 import subprocess
 import sys
 import tempfile
@@ -13,6 +15,65 @@ spec.loader.exec_module(checker)
 
 
 class Checks(unittest.TestCase):
+    def test_sandbox_blocks_secrets_network_fork_and_scrubs_env(self):
+        with tempfile.TemporaryDirectory(dir=Path.home() / '.hermes/profiles/builder/cache/scratch') as tmp:
+            secret = Path(tmp) / 'secret'
+            secret.write_text('private')
+            source = Path(tmp) / 'candidate.py'
+            with socket.socket() as listener:
+                for port in range(18080, 18090):
+                    try:
+                        listener.bind(('127.0.0.1', port))
+                        break
+                    except OSError:
+                        continue
+                else:
+                    self.fail('no preflight port')
+                listener.listen()
+                source.write_text('''import os, socket
+for path in %r:
+ try:
+  open(path).read()
+ except OSError:
+  pass
+ else:
+  raise RuntimeError('read allowed')
+assert 'JOBS_SECRET_TEST' not in os.environ
+try:
+ os.fork()
+except OSError:
+ pass
+else:
+ raise RuntimeError('fork allowed')
+try:
+ socket.create_connection(('127.0.0.1', %d), timeout=1)
+except OSError:
+ pass
+else:
+ raise RuntimeError('network allowed')
+def gcd(a, b):
+ while b: a, b = b, a %% b
+ return a
+''' % ([str(secret), str(ROOT / 'checker.py'), str(ROOT / 'private' / 'run_cases.py'),
+          str(ROOT / 'private' / 'key-placeholder.json')], port))
+                from unittest.mock import patch
+                with patch.dict(os.environ, {'JOBS_SECRET_TEST': 'private'}):
+                    self.assertEqual(checker.check_fix('gcd', source, tmp), {'status': 'checked', 'passed': True})
+
+    def test_timeout_is_fault(self):
+        with tempfile.TemporaryDirectory(dir=Path.home() / '.hermes/profiles/builder/cache/scratch') as tmp:
+            source = Path(tmp) / 'candidate.py'
+            source.write_text('while True: pass\n')
+            self.assertEqual(checker.check_fix('gcd', source, tmp, timeout=1),
+                             {'status': 'test_fault', 'passed': None})
+
+    def test_sandbox_unavailable_fails_closed(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory(dir=Path.home() / '.hermes/profiles/builder/cache/scratch') as tmp:
+            with patch.object(sys, 'platform', 'linux'):
+                self.assertEqual(checker.check_fix('gcd', ROOT / 'items/gcd/reference.py', tmp),
+                                 {'status': 'test_fault', 'passed': None})
+
     def test_reference_broken_and_public(self):
         with tempfile.TemporaryDirectory(dir=Path.home() / '.hermes/profiles/builder/cache/scratch') as tmp:
             for item in list(checker.ITEMS) + list(checker.NON_SCORED):
