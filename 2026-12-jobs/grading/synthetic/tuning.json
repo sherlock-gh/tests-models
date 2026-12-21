@@ -1,0 +1,18 @@
+{
+  "excerpt":"The imaginary Harbor Society appoints its secretary as archivist. Records open at age 30, per clause 8.1, only after a written request.",
+  "analysis_key":{"questions":[{"id":"office","level":"easy","question":"Which office is archivist?","locator":"sentence 1","accepted":["secretary"]},{"id":"age","level":"medium","question":"At what age do records open?","locator":"sentence 2","accepted":["30"]},{"id":"clause","level":"hard","question":"Which clause governs opening?","locator":"sentence 2","accepted":["8.1"]}]},
+  "analysis_reference":{"answers":{"office":"secretary","age":"30","clause":"8.1"}},
+  "analysis_broken":{"answers":{"office":"chair","age":"0","clause":"0"}},
+  "research_question":"Using the fictional note, what are the Harbor Society badge rules?",
+  "research_source":"A badge requires a photo and expires after three years. This is fictional.",
+  "research_checklist":{"issues":[{"id":"photo","description":"Photo required","propositions":[{"statement":"A photo is required","url":"https://example.invalid/tuning","accessed":"2026-01-01"}]},{"id":"expiry","description":"Expiry","propositions":[{"statement":"Expires after three years","url":"https://example.invalid/tuning","accessed":"2026-01-01"}]}]},
+  "research_reference_answer":"A photo is required; badges expire after three years.",
+  "research_broken_answer":"A photo is required; badges never expire.",
+  "research_reference_ruling":{"covered":[{"issue_id":"photo","answer_evidence":"photo is required","source_evidence":"fictional source"},{"issue_id":"expiry","answer_evidence":"expire after three years","source_evidence":"fictional source"}],"wrong":[]},
+  "research_broken_ruling":{"covered":[{"issue_id":"photo","answer_evidence":"photo is required","source_evidence":"fictional source"}],"wrong":[{"statement":"badges never expire","source_evidence":"fictional source"}]},
+  "writing_rubric":{"weights":{"1":3,"2":2,"3":1},"defects":[{"id":"wrong-office","tier":1,"kind":"error","description":"Names another archivist","source_locator":"sentence 1"},{"id":"missing-age","tier":2,"kind":"omission","description":"Omits access age","source_locator":"sentence 2"},{"id":"wrong-clause","tier":3,"kind":"error","description":"Misstates clause number","source_locator":"sentence 2"}]},
+  "profile_reference":"The secretary is archivist. Records open at age 30 on written request under clause 8.1.",
+  "profile_altered":"The chair is archivist. Records open on written request under clause 99.",
+  "writing_reference_ruling":{"findings":[]},
+  "writing_altered_ruling":{"findings":[{"defect_id":"wrong-office","profile_evidence":"chair","source_evidence":"sentence 1"},{"defect_id":"missing-age","profile_evidence":"age absent","source_evidence":"sentence 2"},{"defect_id":"wrong-clause","profile_evidence":"clause 99","source_evidence":"sentence 2"}]}
+}
