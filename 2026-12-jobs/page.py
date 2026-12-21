@@ -119,20 +119,14 @@ def per_pass(seconds, passes, count):
 
 
 def grid_cell(rows, passes, total, planned, seconds, judged=False):
-    done = sum(1 for row in rows for css, _ in row if css not in ('', 'run'))
     sq = ''.join('<div class=gr>' + ''.join(f"<i class='sq {css}' title='{e(t)}'></i>" for css, t in row) + '</div>'
                  for row in rows)
     if judged:
-        summary = f'{done}/{planned} done · judged at the end'
-        if seconds:
-            summary += f' · {statistics.mean(seconds) / 60:.1f} min per job'
+        summary = f'{statistics.mean(seconds) / 60:.1f} min per job' if seconds else ''
     else:
-        summary = f'{done}/{planned} done · {passes} passed'
-        timing = per_pass(seconds, passes, total)
-        if timing:
-            summary += ' · ' + timing
+        summary = per_pass(seconds, passes, total)
     running = any(css == 'run' for row in rows for css, _ in row)
-    return f"<td class='fam{' runcell' if running else ''}'>{sq}<div class=note>{e(summary)}</div></td>"
+    return f"<td class='fam{' runcell' if running else ''}'>{sq}{f'<div class=note>{e(summary)}</div>' if summary else ''}</td>"
 
 
 def t3_cell(cells, label):
