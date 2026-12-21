@@ -67,30 +67,44 @@ def minutes(job):
 
 
 T3 = REPO / '2026-12-comparison/results'
-# Test 03's scored cells for each model as 04 serves it (as build.py chose for the dashboard):
-# Qwen4 thinking off (first round); inkling and Flash-Next thinking on (shim reruns); Glimmer its own round.
-T3_FILES = {'muse-glimmer-1.5': ('round-data-glimmer-20261219.json', 'hf.co/ggml-org/Muse-Glimmer-1.5-30B-GGUF:Q4_K_M'),
-            'qwen4:35b-a3b-nvfp4': ('round-data-scored-20261202T1858.json', 'qwen4:35b-a3b-nvfp4'),
-            'mlx-community/Qwen3.8-27B-4bit': ('round-data-scored-20261202T1858.json', 'mlx-community/Qwen3.8-27B-4bit'),
-            'qwen3.8-flash-next:125b-mlx': ('round-data-shim-reruns-20261216.json', 'qwen3.8-flash-next:125b-mlx'),
-            'mlx-community/gemma-4-31b-it-4bit': ('round-data-scored-20261202T1858.json', 'mlx-community/gemma-4-31b-it-4bit'),
-            'inkling-2-mini': ('round-data-shim-reruns-20261216.json', 'inkling-2-mini')}
-T3_SPEED_FILES = ['round-data-glimmer-20261219.json', 'round-data-scored-20261202T1858.json']
+T3_PAGE = REPO / 'docs/2026-12-comparison/index.html'
+T3_SUMMARY = T3 / 'round-summary-glimmer-20261219.md'
+# Test 03's current scored cells for each model, as 03's page reports them: Qwen4, inkling and Flash-Next
+# from the thinking-on reruns (the shim), Glimmer from its own round, the others from the scored round.
+T3_FILES = {'muse-glimmer-1.5': ('round-data-glimmer-20261219.json', 'hf.co/ggml-org/Muse-Glimmer-1.5-30B-GGUF:Q4_K_M', 'Glimmer'),
+            'qwen4:35b-a3b-nvfp4': ('round-data-shim-reruns-20261216.json', 'qwen4:35b-a3b-nvfp4', 'Qwen4 (shim)'),
+            'mlx-community/Qwen3.8-27B-4bit': ('round-data-scored-20261202T1858.json', 'mlx-community/Qwen3.8-27B-4bit', 'Qwen3.8-27B'),
+            'qwen3.8-flash-next:125b-mlx': ('round-data-shim-reruns-20261216.json', 'qwen3.8-flash-next:125b-mlx', 'Qwen3.8-Flash-Next (shim)'),
+            'mlx-community/gemma-4-31b-it-4bit': ('round-data-scored-20261202T1858.json', 'mlx-community/gemma-4-31b-it-4bit', 'gemma-4-31b'),
+            'inkling-2-mini': ('round-data-shim-reruns-20261216.json', 'inkling-2-mini', 'inkling-2-mini (shim)')}
 
 
 def t3_cells(mid):
-    name, model = T3_FILES[mid]
+    name, model, _ = T3_FILES[mid]
     cells = [c for c in json.loads((T3 / name).read_text())['cells'] if c['cell']['model'] == model]
     return {fam: [c for c in cells if c['cell']['family'] == fam] for fam in ('P', 'C')}
 
 
 def t3_speed(mid):
-    model = T3_FILES[mid][1]
-    for name in T3_SPEED_FILES:
-        speed = json.loads((T3 / name).read_text()).get('speeds', {}).get(model)
-        if speed:
-            return speed
+    """tok/s from 03's round summary, for the same setup as the scores."""
+    row = T3_FILES[mid][2]
+    for line in T3_SUMMARY.read_text().splitlines():
+        cols = [c.strip() for c in line.strip('|').split('|')]
+        if cols and cols[0] == row and len(cols) > 4:
+            try:
+                return float(cols[4])
+            except ValueError:
+                return None
     return None
+
+
+def t3_setup(short):
+    """03's one-line setup for the model (context, thinking, temperature), as 03's page shows it."""
+    page = T3_PAGE.read_text()
+    m = re.search(r'data-model="' + re.escape(short) + r'">.*?<td class=name>.*?</b>(?:</button>)?<div class=note>(.*?)</div>', page, re.S)
+    if not m:
+        return ''
+    return html.unescape(m.group(1)).split('; llama.cpp')[0].split('; earlier')[0]
 
 
 def state(job):
@@ -211,7 +225,7 @@ def render(round_name):
         tds += ''.join(job_cell(kind, items, [j for j in mine if j['kind'] == kind], running if mid == current else None)
                        for kind, _, items in KINDS)
         rows.append(f"<tr class='{'active' if mid == current else ''}'><td class=name><b>{e(short)}</b>"
-                    f"<div class=note>as served</div></td>{tds}</tr>")
+                    f"<div class=note>{e(t3_setup(short))}</div></td>{tds}</tr>")
     details = []
     for short, mid in MODELS:
         mine = [j for j in jobs if j['model'] == mid]
@@ -232,8 +246,7 @@ def render(round_name):
            '<p class=facts>Each cell: a row of squares per run, a square per level or item. '
            "<i class='sq ok'></i> passed &nbsp;<i class='sq bad'></i> failed &nbsp;<i class='sq judge'></i> done, judged blind "
            "at the end &nbsp;<i class='sq run'></i> running now &nbsp;<i class=sq></i> waiting. "
-           'Min/test passed: time spent over all 3 runs divided by the tests passed. Gate: decode speed from 03. 03 shows each '
-           'model as Hermes uses it: Qwen4 thinking off, inkling and Flash-Next thinking on. Review passes when the Qwen4 coder fixes the bug; '
+           'Min/test passed: time spent over all 3 runs divided by the tests passed. Gate: decode speed from 03. Under each model: its setup in 03 (context, thinking, temperature); in 04 each model runs as served. Review passes when the Qwen4 coder fixes the bug; '
            'Analysis passes when all 10 answers are right. Hover a square for its item and time.</p>',
            f"<div class=wrap><table id=results><thead>{head}</thead><tbody>{''.join(rows)}</tbody></table></div>",
            '<h2>The tests</h2><div class=wrap><table><tr><th>Test</th><th>What the model does</th><th>Scored by</th></tr>'
