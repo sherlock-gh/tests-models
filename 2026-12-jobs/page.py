@@ -1,7 +1,7 @@
 """Results page for test 04 (work jobs): docs/2026-12-jobs/index.html, from the round's results.jsonl.
 
 Usage: python3 2026-12-jobs/page.py [ROUND]   (default round1). Shows the whole round's structure from the
-start; each job's square fills in as its result arrives. Styling follows test 03's page.
+start; each job's square fills in as its result arrives. Gate and 03's columns come from 03's round data. Styling follows test 03's page.
 """
 import datetime as dt
 import html
@@ -20,9 +20,10 @@ MODELS = [('Glimmer', 'muse-glimmer-1.5'), ('Qwen4', 'qwen4:35b-a3b-nvfp4'),
           ('gemma-4-31b', 'mlx-community/gemma-4-31b-it-4bit'), ('inkling-2-mini', 'inkling-2-mini')]
 KINDS = [('debugging', 'Debugging', ['to_base', 'find_in_sorted', 'max_sublist_sum']),
          ('review', 'Review', ['gcd', 'powerset', 'levenshtein']),
-         ('analysis', 'Analysis', ['will', 'trust']),
          ('research', 'Research', ['property']),
+         ('analysis', 'Analysis', ['will', 'trust']),
          ('writing', 'Writing', ['will', 'trust'])]
+RUN_ORDER = ['debugging', 'review', 'research', 'analysis', 'writing']  # runner.py's order
 STEPS = ['design', 'build and checks', 'practice round', 'round 1', 'blind judging', 'findings']
 
 STYLE = """:root{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73;--line:#d2d2d7;--ok:#dff3e4;--bad:#fbe2e2;--warn:#fdf0d5;--run:#dde9fb;--na:#f2f2f4}
@@ -39,7 +40,7 @@ th{background:var(--na);font-weight:600}td{min-width:70px}
 .name b{display:block}.note{color:var(--mut);font-size:12px}
 .ok{background:var(--ok)}.bad{background:var(--bad)}.warn{background:var(--warn)}.run{background:var(--run)}.na{background:var(--na);color:var(--mut)}
 .sq{display:inline-block;width:11px;height:11px;margin:1px;border-radius:2px;background:var(--line);vertical-align:middle}
-.sq.ok{background:#34a853}.sq.bad{background:#d93025}.sq.warn{background:#f29900}.sq.judge{background:#8e6cd8}
+.sq.ok{background:#34a853}.sq.bad{background:#d93025}.sq.warn{background:#f29900}.sq.judge{background:#8e6cd8}.sq.run{background:#1a73e8;outline:2px solid #1a73e8;outline-offset:1px}td.fam{min-width:186px}td.runcell{background:var(--run)}
 .gr{white-space:nowrap;line-height:1.2;font-size:12px}.gr span.r{color:var(--mut);display:inline-block;width:1.6em}
 tr.active td.name{box-shadow:inset 4px 0 #1a73e8}details.model{margin:6px 0}details.model>summary{cursor:pointer;font-weight:600}
 """
@@ -65,66 +66,114 @@ def minutes(job):
     return sum(s.get('elapsed_seconds', 0) for s in job.get('stages', [])) / 60
 
 
+T3 = REPO / '2026-12-comparison/results'
+# Test 03's scored cells for each model as 04 serves it (as build.py chose for the dashboard):
+# Qwen4 thinking off (first round); inkling and Flash-Next thinking on (shim reruns); Glimmer its own round.
+T3_FILES = {'muse-glimmer-1.5': ('round-data-glimmer-20261219.json', 'hf.co/ggml-org/Muse-Glimmer-1.5-30B-GGUF:Q4_K_M'),
+            'qwen4:35b-a3b-nvfp4': ('round-data-scored-20261202T1858.json', 'qwen4:35b-a3b-nvfp4'),
+            'mlx-community/Qwen3.8-27B-4bit': ('round-data-scored-20261202T1858.json', 'mlx-community/Qwen3.8-27B-4bit'),
+            'qwen3.8-flash-next:125b-mlx': ('round-data-shim-reruns-20261216.json', 'qwen3.8-flash-next:125b-mlx'),
+            'mlx-community/gemma-4-31b-it-4bit': ('round-data-scored-20261202T1858.json', 'mlx-community/gemma-4-31b-it-4bit'),
+            'inkling-2-mini': ('round-data-shim-reruns-20261216.json', 'inkling-2-mini')}
+T3_SPEED_FILES = ['round-data-glimmer-20261219.json', 'round-data-scored-20261202T1858.json']
+
+
+def t3_cells(mid):
+    name, model = T3_FILES[mid]
+    cells = [c for c in json.loads((T3 / name).read_text())['cells'] if c['cell']['model'] == model]
+    return {fam: [c for c in cells if c['cell']['family'] == fam] for fam in ('P', 'C')}
+
+
+def t3_speed(mid):
+    model = T3_FILES[mid][1]
+    for name in T3_SPEED_FILES:
+        speed = json.loads((T3 / name).read_text()).get('speeds', {}).get(model)
+        if speed:
+            return speed
+    return None
+
+
 def state(job):
-    """Square class and a short text for one job."""
+    """Square class and a short text for one finished job, on 03's marks."""
     if job.get('error'):
-        return 'warn', f"not finished: {job['error']}"
+        return 'bad', f"not finished: {job['error']}"
     kind, g = job['kind'], job.get('grade') or {}
     if kind == 'debugging':
         return ('ok', 'fixed') if g.get('passed') else ('bad', 'not fixed')
     if kind == 'review':
         fixed = (job.get('fix') or {}).get('passed')
-        return ('ok' if fixed else 'bad'), ('fixed' if fixed else 'not fixed') + '; findings to judge blind'
+        return ('ok' if fixed else 'bad'), ('fixed' if fixed else 'not fixed') + '; findings judged blind at the end'
     if kind == 'analysis':
         score, total = g.get('score', 0), g.get('total', 10)
-        return ('ok' if score == total else 'warn' if score else 'bad'), f'{score} of {total} correct'
-    return 'judge', 'to judge blind'
+        return ('ok' if score == total else 'bad'), f'{score} of {total} correct'
+    return 'judge', 'done; judged blind at the end'
 
 
-def score(kind, jobs):
-    """A run's script-made score, or None where it waits on blind judging."""
-    if kind == 'debugging':
-        return sum(bool((j.get('grade') or {}).get('passed')) for j in jobs)
-    if kind == 'review':
-        return sum(bool((j.get('fix') or {}).get('passed')) for j in jobs)
-    if kind == 'analysis':
-        return sum((j.get('grade') or {}).get('score', 0) for j in jobs)
-    return None
+def per_pass(seconds, passes, count):
+    """Mean time per passed job over all runs: mean time per job divided by the share passed."""
+    if not count:
+        return ''
+    if not passes:
+        return 'none passed'
+    return f'{(statistics.mean(seconds) if seconds else 0) * count / passes / 60:.1f} min per pass'
 
 
-def cell(kind, items, jobs):
-    planned = len(items) * RUNS
-    lines, scores = [], []
+def grid_cell(rows, passes, total, planned, seconds, judged=False):
+    done = sum(1 for row in rows for css, _ in row if css not in ('', 'run'))
+    sq = ''.join('<div class=gr>' + ''.join(f"<i class='sq {css}' title='{e(t)}'></i>" for css, t in row) + '</div>'
+                 for row in rows)
+    if judged:
+        summary = f'{done}/{planned} done · judged at the end'
+        if seconds:
+            summary += f' · {statistics.mean(seconds) / 60:.1f} min per job'
+    else:
+        summary = f'{done}/{planned} done · {passes} passed'
+        timing = per_pass(seconds, passes, total)
+        if timing:
+            summary += ' · ' + timing
+    running = any(css == 'run' for row in rows for css, _ in row)
+    return f"<td class='fam{' runcell' if running else ''}'>{sq}<div class=note>{e(summary)}</div></td>"
+
+
+def t3_cell(cells, label):
+    grid = {(c['cell']['replicate'], c['cell']['level']): c for c in cells}
+    rows = [[(('ok' if grid[(r, l)]['status'] == 'pass' else 'bad') if (r, l) in grid else '',
+              f"level {l}, run {r}: {grid[(r, l)]['status'] if (r, l) in grid else 'not run'}")
+             for l in range(1, 17)] for r in range(1, RUNS + 1)]
+    passes = sum(c['status'] == 'pass' for c in cells)
+    seconds = [c['seconds'] for c in cells if c.get('seconds') is not None]
+    return grid_cell(rows, passes, len(cells), 16 * RUNS, seconds)
+
+
+def job_cell(kind, items, jobs, running):
+    rows = []
     for r in range(1, RUNS + 1):
-        sq = []
+        row = []
         for item in items:
             done = [j for j in jobs if run_of(j) == r and j.get('item') == item]
             if done:
                 css, text = state(done[-1])
-                sq.append(f"<i class='sq {css}' title='{e(item)}, run {r}: {e(text)}, {minutes(done[-1]):.1f} min'></i>")
+                row.append((css, f'{item}, run {r}: {text}, {minutes(done[-1]):.1f} min'))
+            elif running == (kind, item, r):
+                row.append(('run', f'{item}, run {r}: running now'))
             else:
-                sq.append(f"<i class=sq title='{e(item)}, run {r}: waiting'></i>")
-        mine = [j for j in jobs if run_of(j) == r]
-        s = score(kind, mine) if len(mine) == len(items) else None
-        if s is not None:
-            scores.append(s)
-        lines.append(f"<div class=gr><span class=r>{r}</span>{''.join(sq)}"
-                     + (f" {s}" if s is not None else '') + '</div>')
-    if not jobs:
-        css, head = 'na', 'waiting'
-    elif len(jobs) < planned:
-        css, head = 'run', f'{len(jobs)} of {planned} jobs'
-    else:
-        css, head = 'ok', 'done'
-    note = []
-    if jobs:
-        note.append(f'median {statistics.median(minutes(j) for j in jobs):.1f} min')
-        failed = sum(bool(j.get('error')) for j in jobs)
-        if failed:
-            note.append(f'{failed} not finished')
-    if len(scores) > 1:
-        note.append(f'spread {max(scores) - min(scores)}')
-    return f"<td class={css}><b>{e(head)}</b>{''.join(lines)}<div class=note>{e(' · '.join(note))}</div></td>"
+                row.append(('', f'{item}, run {r}: waiting'))
+        rows.append(row)
+    passes = sum(state(j)[0] == 'ok' for j in jobs)
+    seconds = [minutes(j) * 60 for j in jobs]
+    return grid_cell(rows, passes, len(jobs), len(items) * RUNS, seconds, judged=kind in ('research', 'writing'))
+
+
+def next_job(mid, jobs):
+    """The job the runner is on: the first in its order (kind, item, run) without a result."""
+    done = {(j['kind'], j.get('item'), run_of(j)) for j in jobs if j['model'] == mid}
+    for kind in RUN_ORDER:
+        items = dict((k, i) for k, _, i in KINDS)[kind]
+        for item in items:
+            for r in range(1, RUNS + 1):
+                if (kind, item, r) not in done:
+                    return kind, item, r
+    return None
 
 
 def render(round_name):
@@ -133,31 +182,42 @@ def render(round_name):
     finished = log.exists() and 'runner exit' in log.read_text()
     planned = sum(len(items) for _, _, items in KINDS) * RUNS * len(MODELS)
     names = {mid: short for short, mid in MODELS}
-    current = jobs[-1]['model'] if jobs and not finished else None
+    current = None
+    if not finished and jobs:
+        current = next((mid for _, mid in MODELS if next_job(mid, jobs) and
+                        any(j['model'] == mid for j in jobs) and mid == jobs[-1]['model']), None)
+        if current is None:  # the last model finished; the next in order has started
+            later = [mid for _, mid in MODELS][[mid for _, mid in MODELS].index(jobs[-1]['model']) + 1:]
+            current = later[0] if later else None
+    running = next_job(current, jobs) if current else None
     last = jobs[-1] if jobs else None
     now = dt.datetime.now().astimezone()
     step_state = {s: 'done' for s in STEPS[:3]}
     step_state['round 1'] = 'done' if finished else 'running'
     steps = ''.join(f"<span class='{step_state.get(s, '')}'>{'✓ ' if step_state.get(s) == 'done' else ''}{e(s)}</span>"
                     for s in STEPS)
-    status = [f"<div><b>Running now:</b> {e(names.get(current, current)) + ', round 1' if current else 'round 1 finished' if finished else 'not started'}</div>",
+    status = [f"<div><b>Running now:</b> " + (f"{e(names[current])} · {e(running[0])} {e(running[1])}, run {running[2]}"
+                                              if running else 'round 1 finished' if finished else 'not started') + '</div>',
               f"<div><b>Done:</b> {len(jobs)} of {planned} jobs</div>"]
     if last:
         status.append(f"<div><b>Last finished:</b> {e(names.get(last['model'], last['model']))} · {e(last['kind'])} "
                       f"{e(last.get('item', ''))}, run {run_of(last)} ({minutes(last):.1f} min)</div>")
     status.append('<div><b>Next:</b> ' + ('blind judging of review findings, research and writing' if finished
                                             else 'the remaining models, in the order below; then blind judging') + '</div>')
-    head = ('<tr><th>Model</th>' + ''.join(f'<th>{e(label)}<div class=note>{len(items)} item'
-                                           f"{'s' if len(items) > 1 else ''} × {RUNS} runs</div></th>"
-                                           for _, label, items in KINDS) + '<th>Time so far</th></tr>')
+    head = ('<tr><th rowspan=2>Model</th><th rowspan=2>Gate</th><th colspan=2>03 · scored round</th>'
+            f'<th colspan={len(KINDS)}>04 · round 1</th></tr><tr><th>Planning</th><th>Coding</th>'
+            + ''.join(f'<th>{e(label)}</th>' for _, label, _ in KINDS) + '</tr>')
     rows = []
     for short, mid in MODELS:
         mine = [j for j in jobs if j['model'] == mid]
-        tds = ''.join(cell(kind, items, [j for j in mine if j['kind'] == kind]) for kind, _, items in KINDS)
-        total = sum(minutes(j) for j in mine)
+        t3 = t3_cells(mid)
+        speed = t3_speed(mid)
+        tds = (f"<td class=ok><b>{speed:.1f} tok/s</b></td>" if speed else '<td class=na>—</td>')
+        tds += t3_cell(t3['P'], 'planning') + t3_cell(t3['C'], 'coding')
+        tds += ''.join(job_cell(kind, items, [j for j in mine if j['kind'] == kind], running if mid == current else None)
+                       for kind, _, items in KINDS)
         rows.append(f"<tr class='{'active' if mid == current else ''}'><td class=name><b>{e(short)}</b>"
-                    f"<div class=note>{e(mid)} · as served</div></td>{tds}"
-                    f"<td>{f'{total / 60:.1f} h' if mine else '—'}<div class=note>{len(mine)} jobs</div></td></tr>")
+                    f"<div class=note>as served</div></td>{tds}</tr>")
     details = []
     for short, mid in MODELS:
         mine = [j for j in jobs if j['model'] == mid]
@@ -172,21 +232,22 @@ def render(round_name):
     out = [f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
            f"<title>Work jobs</title><style>{STYLE}</style><body>",
            '<h1>Work jobs</h1>',
-           f"<p class=facts>Updated {now:%a %d %b %H:%M %Z}. Reload to refresh. Test 04: six local models on Adlerbot "
-           'through Hermes, each served alone and as served (no tuning in round 1). <a href="../">All tests</a></p>',
+           f"<p class=facts>Updated {now:%a %d %b %H:%M %Z}. Reload to refresh. The six local models in test 04, on Adlerbot "
+           'through Hermes, each served alone and as served. <a href="../">All tests</a></p>',
            '<div class=status>' + ''.join(status) + '</div>', f'<div class=steps>{steps}</div>',
-           '<p class=facts>One square per job: a row per run, a square per item. '
-           "<i class='sq ok'></i> passed &nbsp;<i class='sq bad'></i> failed &nbsp;<i class='sq warn'></i> partly right, or "
-           "didn't finish &nbsp;<i class='sq judge'></i> done, judged blind at the end &nbsp;<i class=sq></i> waiting. "
-           'The number after a run is its script-made score: bugs fixed (Debugging, Review) or questions right of 20 '
-           '(Analysis). Review findings, Research and Writing are scored once judged blind. A gap between models '
-           'counts only if larger than both models\' spread across the 3 runs. Hover a square for the item and time.</p>',
+           '<p class=facts>Each cell: a row of squares per run, a square per level or item. '
+           "<i class='sq ok'></i> passed &nbsp;<i class='sq bad'></i> failed &nbsp;<i class='sq judge'></i> done, judged blind "
+           "at the end &nbsp;<i class='sq run'></i> running now &nbsp;<i class=sq></i> waiting. "
+           'Min per pass: time spent over all 3 runs divided by the jobs passed. Gate: decode speed from 03. 03 shows each '
+           'model as Hermes uses it: Qwen4 thinking off, inkling and Flash-Next thinking on. Review passes when the Qwen4 coder fixes the bug; '
+           'Analysis passes when all 10 answers are right. Hover a square for its item and time.</p>',
            f"<div class=wrap><table id=results><thead>{head}</thead><tbody>{''.join(rows)}</tbody></table></div>",
            '<h2>The tests</h2><div class=wrap><table><tr><th>Test</th><th>What the model does</th><th>Scored by</th></tr>'
+           '<tr><td>Planning, Coding (03)</td><td>A ladder of 16 levels each</td><td>A script: levels passed</td></tr>'
            '<tr><td>Debugging</td><td>Fixes a published bug (QuixBugs): to_base, find_in_sorted, max_sublist_sum</td><td>Hidden tests: bugs fixed</td></tr>'
-           '<tr><td>Review</td><td>Reviews code with a planted bug (gcd, powerset, levenshtein); a fixed Qwen4 coder fixes it from the review</td><td>Bugs named minus false findings (judged blind), plus bugs fixed (hidden tests)</td></tr>'
-           '<tr><td>Analysis</td><td>Answers 10 questions each on a will and a trust</td><td>A script against exact answers</td></tr>'
+           '<tr><td>Review</td><td>Reviews code with a planted bug (gcd, powerset, levenshtein); a fixed Qwen4 coder fixes it from the review</td><td>Bugs fixed (hidden tests); bugs named minus false findings, judged blind</td></tr>'
            '<tr><td>Research</td><td>BC: a CCPC\'s rental property moved to a shareholder as a principal residence, with web search</td><td>Blind: issues covered from CRA and BC sources, minus wrong statements</td></tr>'
+           '<tr><td>Analysis</td><td>Answers 10 questions each on a will and a trust</td><td>A script against exact answers</td></tr>'
            '<tr><td>Writing</td><td>Will and trust profiles with the Azure writer and condenser prompts</td><td>Blind: the Azure reader\'s error hierarchy, weighted 3/2/1</td></tr></table></div>',
            '<h2>Jobs by model</h2>', *details]
     return '\n'.join(out)
