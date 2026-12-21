@@ -115,7 +115,7 @@ def per_pass(seconds, passes, count):
         return ''
     if not passes:
         return 'none passed'
-    return f'{(statistics.mean(seconds) if seconds else 0) * count / passes / 60:.1f} min per pass'
+    return f'{(statistics.mean(seconds) if seconds else 0) * count / passes / 60:.1f} min/test passed'
 
 
 def grid_cell(rows, passes, total, planned, seconds, judged=False):
@@ -232,7 +232,7 @@ def render(round_name):
            '<p class=facts>Each cell: a row of squares per run, a square per level or item. '
            "<i class='sq ok'></i> passed &nbsp;<i class='sq bad'></i> failed &nbsp;<i class='sq judge'></i> done, judged blind "
            "at the end &nbsp;<i class='sq run'></i> running now &nbsp;<i class=sq></i> waiting. "
-           'Min per pass: time spent over all 3 runs divided by the jobs passed. Gate: decode speed from 03. 03 shows each '
+           'Min/test passed: time spent over all 3 runs divided by the tests passed. Gate: decode speed from 03. 03 shows each '
            'model as Hermes uses it: Qwen4 thinking off, inkling and Flash-Next thinking on. Review passes when the Qwen4 coder fixes the bug; '
            'Analysis passes when all 10 answers are right. Hover a square for its item and time.</p>',
            f"<div class=wrap><table id=results><thead>{head}</thead><tbody>{''.join(rows)}</tbody></table></div>",
