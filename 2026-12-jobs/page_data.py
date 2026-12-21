@@ -13,7 +13,7 @@ ARTIFACTS = Path.home() / '.hermes/artifacts/2026-12-jobs/runs'
 KINDS = ['debugging', 'review', 'analysis', 'research', 'writing']
 NAMES = {'muse-glimmer-1.5': 'Glimmer', 'qwen4:35b-a3b-nvfp4': 'Qwen4',
          'mlx-community/Qwen3.8-27B-4bit': 'Qwen3.8-27B', 'qwen3.8-flash-next:125b-mlx': 'Flash-Next',
-         'mlx-community/gemma-4-31b-it-4bit': 'Gemma-4-31B', 'inkling-2-mini': 'Inkling'}
+         'mlx-community/gemma-4-31b-it-4bit': 'Gemma 4 31B', 'inkling-2-mini': 'Inkling'}
 PLANNED = {'debugging': 9, 'review': 9, 'analysis': 6, 'research': 3, 'writing': 6}  # jobs per model: items x 3 runs
 
 
