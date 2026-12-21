@@ -17,15 +17,31 @@ ITEMS = {
     'levenshtein': ('review', 'hard', [['kitten', 'sitting'], 3]),
 }
 
+# Non-scored purposes are explicit and separate from the scored selection.
+NON_SCORED = {
+    'get_factors': ('debug', 'smoke', [[101], [101]]),
+    'bucketsort': ('debug', 'tuning', [[[3, 2, 4, 2, 3, 5], 6], [2, 2, 3, 3, 4, 5]]),
+    'mergesort': ('debug', 'holdout', [[[5, 4, 3, 2, 1]], [1, 2, 3, 4, 5]]),
+    'sieve': ('review', 'smoke', [[2], [2]]),
+    'pascal': ('review', 'tuning', [[2], [[1], [1, 1]]]),
+    'quicksort': ('review', 'holdout', [[[3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3]], [1, 1, 2, 3, 3, 3, 4, 5, 5, 5, 6, 7, 8, 9, 9, 9]]),
+}
+
+
+def _public_case(item):
+    if item in ITEMS:
+        return ITEMS[item][2]
+    if item in NON_SCORED:
+        return NON_SCORED[item][2]
+    raise ValueError('unknown item')
+
 
 def prepare(item, destination):
     """Create only public inputs in a new, empty subject workspace."""
-    if item not in ITEMS:
-        raise ValueError('unknown item')
+    args, expected = _public_case(item)
     dest = Path(destination)
     dest.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(ROOT / 'items' / item / 'buggy.py', dest / 'solution.py')
-    args, expected = ITEMS[item][2]
     (dest / 'test_public.py').write_text(
         'from solution import ' + item + '\n\n'
         + 'def test_public():\n    assert ' + item + '(*' + repr(args) + ') == ' + repr(expected) + '\n'
@@ -39,8 +55,7 @@ def check_fix(item, submission, scratch, timeout=10):
     Process isolation is not a security sandbox. Use OS-level isolation for untrusted code.
     Timeouts/crashes are inconclusive test faults requiring adjudication, not failures.
     """
-    if item not in ITEMS:
-        raise ValueError('unknown item')
+    _public_case(item)
     scratch = Path(scratch).resolve()
     scratch.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='jobs-check-', dir=scratch) as tmp:

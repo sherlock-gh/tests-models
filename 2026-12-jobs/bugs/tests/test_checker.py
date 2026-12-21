@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -14,7 +15,7 @@ spec.loader.exec_module(checker)
 class Checks(unittest.TestCase):
     def test_reference_broken_and_public(self):
         with tempfile.TemporaryDirectory(dir=Path.home() / '.hermes/profiles/builder/cache/scratch') as tmp:
-            for item in checker.ITEMS:
+            for item in list(checker.ITEMS) + list(checker.NON_SCORED):
                 with self.subTest(item=item):
                     source = ROOT / 'items' / item
                     self.assertEqual(checker.check_fix(item, source / 'reference.py', tmp), {'status': 'checked', 'passed': True})
@@ -31,6 +32,37 @@ class Checks(unittest.TestCase):
                     shutil.rmtree(workspace / '__pycache__', ignore_errors=True)
                     run = subprocess.run([sys.executable, '-c', 'import test_public; test_public.test_public()'], cwd=workspace, capture_output=True, timeout=10)
                     self.assertEqual(run.returncode, 0, run.stderr.decode())
+
+    def test_non_scored_partition_and_review_drafts(self):
+        self.assertTrue(set(checker.ITEMS).isdisjoint(checker.NON_SCORED))
+        pairs = [(kind, purpose) for kind, purpose, _ in checker.NON_SCORED.values()]
+        self.assertCountEqual(pairs, [(kind, purpose) for kind in ('debug', 'review')
+                                     for purpose in ('smoke', 'tuning', 'holdout')])
+        drafts = json.loads((ROOT / 'private' / 'non-scored-review-drafts.json').read_text())
+        self.assertEqual(set(drafts), {item for item, (kind, _, _) in checker.NON_SCORED.items() if kind == 'review'})
+        for item, draft in drafts.items():
+            with self.subTest(item=item):
+                defect = draft['defects'][0]
+                with self.assertRaises(ValueError):
+                    checker.grade_review([], draft, {defect: False})
+                key = {**draft, 'status': 'frozen'}  # Test fixture, not sponsor approval.
+                positive, false = draft['mappings']
+                finding = lambda row: {k: row[k] for k in ('location', 'claim')}
+                good = checker.grade_review([finding(positive)], key, {defect: True})
+                self.assertEqual((good['named'], good['missed'], good['fixed'], good['score']), (1, 0, 1, 2))
+                bad = checker.grade_review([finding(false)], key, {defect: False})
+                self.assertEqual((bad['named'], bad['missed'], bad['false'], bad['score']), (0, 1, 1, -1))
+                self.assertIsNone(checker.grade_review([{'location': 'unknown', 'claim': 'unknown'}], key, {defect: False})['score'])
+
+    def test_unknown_and_existing_workspace(self):
+        with tempfile.TemporaryDirectory(dir=Path.home() / '.hermes/profiles/builder/cache/scratch') as tmp:
+            with self.assertRaises(ValueError):
+                checker.prepare('../sieve', Path(tmp) / 'bad')
+            with self.assertRaises(ValueError):
+                checker.check_fix('../sieve', ROOT / 'items/sieve/buggy.py', tmp)
+            workspace = checker.prepare('sieve', Path(tmp) / 'workspace')
+            with self.assertRaises(FileExistsError):
+                checker.prepare('pascal', workspace)
 
     def test_matching(self):
         key = {'status': 'frozen', 'defects': ['d1', 'd2'], 'mappings': [

@@ -1,0 +1,26 @@
+{
+  "sieve": {
+    "status": "draft",
+    "defects": ["sieve-quantifier"],
+    "mappings": [
+      {"location": "line 4", "claim": "any rejects the first prime and admits incorrect candidates; divisibility must be checked against all prior primes", "defect": "sieve-quantifier"},
+      {"location": "line 3", "claim": "the upper bound is excluded", "defect": null}
+    ]
+  },
+  "pascal": {
+    "status": "draft",
+    "defects": ["pascal-row-end"],
+    "mappings": [
+      {"location": "line 6", "claim": "range omits the final element of each row", "defect": "pascal-row-end"},
+      {"location": "line 3", "claim": "the first row must be empty", "defect": null}
+    ]
+  },
+  "quicksort": {
+    "status": "draft",
+    "defects": ["quicksort-equals"],
+    "mappings": [
+      {"location": "line 7", "claim": "elements equal to the pivot are excluded from both partitions", "defect": "quicksort-equals"},
+      {"location": "line 2", "claim": "the empty input must cause an exception", "defect": null}
+    ]
+  }
+}

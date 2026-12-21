@@ -11,7 +11,18 @@ Source: [QuixBugs](https://github.com/jkoppel/QuixBugs), commit [`4257f44b0ff118
 | Review | medium | powerset |
 | Review | hard | levenshtein |
 
-These selections, reference fixes, hidden cases and especially review keys require sponsor approval and freeze before any answers. The sponsor independently determines planted defects and fixes, authors keys, and adjudicates unknown mappings blind. `private/key-placeholder.json` is **not** a key and is intentionally rejected by the grader. Each selected upstream item has one planted defect, but the sponsor must confirm this before scoring. Tuning and smoke items must be disjoint and are not supplied here.
+These selections, reference fixes, hidden cases and especially review keys require sponsor approval and freeze before any answers. The sponsor independently determines planted defects and fixes, authors keys, and adjudicates unknown mappings blind. `private/key-placeholder.json` is **not** a key and is intentionally rejected by the grader. Each selected upstream item has one planted defect, but the sponsor must confirm this before scoring.
+
+## Disjoint non-scored material
+
+These six additional QuixBugs items have the same pinned source, license, unchanged imports and public-example provenance above. Hidden cases are new. They are not part of `ITEMS`, which remains the scored selection; `NON_SCORED` records their job and purpose. The item sets for smoke, tuning, holdout and scored work are mutually disjoint across both jobs.
+
+| Kind | Smoke | Tuning | Tuning holdout |
+|---|---|---|---|
+| Debug | get_factors | bucketsort | mergesort |
+| Review | sieve | pascal | quicksort |
+
+The private review drafts (`private/non-scored-review-drafts.json`) document candidate findings, including a false finding for checker tests. They are not sponsor-approved or frozen, and the grader rejects them as-is. The sponsor must independently establish and freeze review keys, fixes and mappings before actual use; unknown findings require blind adjudication as below. A holdout is not a tuning candidate. These are materials and local checks only, not an execution of model smoke or tuning.
 
 ## Interface and confidentiality
 
@@ -19,4 +30,4 @@ These selections, reference fixes, hidden cases and especially review keys requi
 
 `checker.check_fix(item, submission, scratch)` copies a single candidate into a temporary workspace under the supplied local scratch path and runs private cases in a separate Python process; it returns only pass/fail or a test fault, not private cases or output. Exceptions including syntax and recursion errors fail; process crashes and the configurable checker safety timeout are test faults requiring adjudication. This timeout is not a model job time limit. The grader is **not a security sandbox**: subject code runs with the checker's OS permissions and can read files/network or spawn processes. The caller must enforce OS/VM-level containment, disable network and restrict filesystem access (including the private source and key), and must not give subjects access to the repository checkout, checker, tracebacks, raw grader output or private files. This module alone cannot enforce that boundary and is not ready to run untrusted subjects. Subject-visible feedback must not disclose cases. Do not commit raw workspaces.
 
-Run checks from repository root: `python3 -m unittest discover -s 2026-12-jobs/bugs/tests -v`. The tests verify all six upstream reference programs pass and original broken programs fail private and public cases, and exercise matching, missed, duplicate, false and ambiguous findings. No subject model is invoked. The subsystem is not the runner, tuning, sponsor approval or a substitute for smoke testing and containment.
+Run checks from repository root: `python3 -m unittest discover -s 2026-12-jobs/bugs/tests -v`. The tests verify all twelve upstream reference programs pass and original broken programs fail private and public cases, and exercise partitioning, workspace contents, matching, missed, duplicate, false and ambiguous findings. No subject model is invoked. The subsystem is not the runner, tuning, sponsor approval or a substitute for smoke testing and containment.
