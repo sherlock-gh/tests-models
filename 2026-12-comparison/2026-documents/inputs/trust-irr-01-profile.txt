@@ -1,0 +1,134 @@
+Summary
+[TRUST_01] is an irrevocable grantor trust for the Settlor's spouse, then descendants, intended to keep property out of both spouses' estates, but its funding, GST allocation and Business interests are unconfirmed, and drafting ambiguities, including possible distributions to the Settlor, need review.
+Trust
+[TRUST_01], dated 2020 (day illegible in copy)
+Settlor
+[PERSON_01]
+Trustees
+[PERSON_02] (spouse) and [PERSON_03] (son), co-Trustees
+Successor Trustees
+[PERSON_04]; [PERSON_03] and [PERSON_04]; then [PERSON_05] and [PERSON_06]
+Trust Protector
+[PERSON_07]; then [PERSON_08]
+
+Provisions
+The trust
+Irrevocable: the Settlor may not revoke, amend or modify it, alone or with anyone else. (Art. 15; 19.8)
+Purpose: to benefit the Settlor's spouse, [PERSON_02]. The Settlor may add property during life or by Will. (Recitals) Trustees may accept or decline additions from any source. (20.22)
+Settlor's Spouse means [PERSON_02] only. She is treated as having died on legal separation, divorce or annulment, except under the Maximum Duration provisions. (26.6)
+Grantor trust intended for income tax during the Settlor's life. (25.1)
+The Settlor, as Substitutor, may reacquire assets by substituting property of equivalent value. (25.2)
+This excludes voting stock of a corporation where he holds 20% or more of voting power (25.3) and any exercise reasonably expected to cause estate inclusion (25.4).
+The Settlor waives reimbursement of his income tax on trust income. (Art. 11)
+Estate inclusion: intended that no portion be in the Settlor's or spouse's gross estate. The agreement is construed to achieve that. (20.24)
+Disclaimers (Art. 2)
+Crummey withdrawal rights (Art. 5)
+Duration: perpetual to the fullest extent governing law permits. (10.1)
+Lifetime Trust (Settlor's life)
+Distributions: Trustees may distribute income or principal to the Settlor's Spouse for her health, education, maintenance or support in her accustomed manner of living. Undistributed income is added to principal. (3.1A–B)
+Spouse's charitable power: she may appoint income or principal to deductible charities, conditional on a non-adverse trustee's written consent. (3.1D)
+GST division (3.2)
+At Settlor's death (3.3):
+If the spouse survives, the property goes to the Family Trust.
+Otherwise, it is divided into per stirpital shares for the Settlor's then-living descendants in Descendant's Separate Trusts, with Exempt and Non-Exempt property divided separately.
+Override: property included in the Settlor's or spouse's gross estate passes on that person's death to the Contingent Marital Trust. (3.4)
+Contingent Marital Trust
+Beneficiary: "Surviving Spouse," the survivor of the Settlor's Spouse and the Settlor. (Art. 4)
+During the Surviving Spouse's life (4.1):
+All net income is paid at least quarterly.
+Principal is paid for their health, education, maintenance or support in their accustomed manner of living.
+Their needs may be treated as most important.
+They may direct that unproductive assets be made productive.
+The trust is construed to qualify for the marital deduction to the extent elected.
+On death: per stirpital shares for the Settlor's then-living descendants in Descendant's Separate Trusts. (4.2)
+Disclaimer (4.3)
+Family Trust (after Settlor's death, spouse living)
+GST (6.1)
+Distributions: to the Settlor's Spouse on the same standard as 3.1A–B. (6.2A–B)
+Spouse's lifetime power of appointment (6.2C):
+She may appoint among the Settlor's descendants and their surviving spouses.
+Effective only with a disinterested trustee's written consent.
+Non-descendants receive only an income interest, in further trust.
+On spouse's death (6.3):
+She may appoint by Will or acknowledged writing among the same class, with the same non-descendant limit.
+In default, per stirpital shares for the Settlor's then-living descendants in Descendant's Separate Trusts.
+Descendants' Separate Trusts
+Distributions: discretionary, for health, education, maintenance or support (7.1A; see Ambiguities). Undistributed income is added to principal. (7.1B)
+Lifetime power of appointment: the beneficiary may appoint among the Settlor's descendants (other than the beneficiary) and surviving spouses of all the Settlor's descendants. Non-descendants receive only an income interest, in further trust. (7.1C)
+Priority: the beneficiary's needs may outrank their descendants'. (7.1D)
+GST (7.1E)
+On beneficiary's death (7.2):
+The beneficiary may appoint by Will or acknowledged writing among the same class.
+In default, per stirpital shares pass in further Descendant's Separate Trusts: to the beneficiary's then-living descendants; if none, to descendants of the beneficiary's nearest ancestor who was a Settlor descendant with descendants then living; if none, or if the beneficiary was the Settlor's child, to the Settlor's then-living descendants.
+General power: before the beneficiary's death, Trustees may confer a testamentary power to appoint to the creditors of the beneficiary's estate, revoke the instrument conferring it, or irrevocably relinquish their authority to confer or revoke such an instrument. (7.3)
+End of Maximum Duration: the trust terminates to the beneficiary. (7.4)
+Other distribution rules
+Takers of last resort: those inheriting the Settlor's personal estate, determined as if he died a Texas resident, unmarried and without a Will, when the last beneficiary's interest expires. (Art. 8)
+No current beneficiary: Trustees may distribute income among those who would receive the principal if the trust then terminated, determined without regard to the exercise of any power of appointment. (Art. 9)
+Beneficiaries under 25: Trustees may distribute in any appropriate way. (Art. 13)
+Options include holding in trust to 25 or paying a custodian, guardian or qualifying parent.
+Alternate takers if the Minor dies before 25 are in 13.1.
+Nothing may go to or for the Settlor. (13.5)
+Settlor's support obligation: no distribution may discharge it. (Art. 15)
+Trustees
+Succession (17.1):
+If [PERSON_03] stops serving before [PERSON_02] dies, daughter [PERSON_04] is co-Trustee during the spouse's life.
+When the spouse dies or ceases to serve: If no child is the other co-Trustee, that co-Trustee is removed and [PERSON_03] and [PERSON_04] succeed. If [PERSON_03] serves, [PERSON_04] becomes co-Trustee.
+If either child ceases, the other serves alone.
+If both cease, children [PERSON_05] and [PERSON_06] serve, then the survivor alone.
+After that, the Trust Protector designates successors. If it declines, a sole serving Trustee may appoint a successor to take office when that Trustee ceases to serve, if no successor has already been named or identified (17.2). The Settlor's own appointments take priority.
+Beneficiary appointees: no Trustee a beneficiary appoints may be related or subordinate to that beneficiary under Code Sec. 672(c). (17.3)
+Removal: the Settlor or Settlor's Spouse may remove any serving or designated Trustee for any reason. The removed Trustee's appointed successor does not take office. (17.4)
+Vacancy: if no successor is otherwise provided, the Settlor's Spouse has the right to appoint one. (17.5)
+Acting: two Trustees eligible to act on a matter act unanimously; more than two eligible Trustees act by majority. (19.6B)
+Beneficiary-Trustees:
+A beneficiary who is sole Trustee may appoint a co-Trustee. (19.1A)
+A beneficiary-Trustee may not join discretionary distributions beyond an ascertainable standard. (20.1)
+No Trustee may make discretionary distributions discharging their own legal obligations. (19.6J)
+Separate trusts may have different Trustees. (19.1B)
+Resignation: a Trustee may resign without court approval to the extent not prohibited by applicable law and subject to non-waivable state-law resignation requirements. (19.1C)
+Incapacity: a Trustee or Trust Protector may not serve while incapacitated, as determined by court adjudication, satisfaction of the Texas Estates Code definition of an "incapacitated person", or the specified medical certification. (27.3)
+Failure within a reasonable time to undergo a capacity examination requested in writing by an interested person counts as resignation only if there is a reasonable basis for the request. Requests are limited to once every 36 months. (19.4)
+Trust Protector
+Appointment (18.1):
+[PERSON_07], then [PERSON_08].
+Then a nominee of the last serving Trust Protector.
+Failing that, the most senior CPA with a firm whose name is blank appoints, subject to approval by 60% of current adult income beneficiaries aged 25 or over.
+An appointee must accept within 60 days of notification or is treated as renouncing. (18.4C)
+Powers, only in a fiduciary capacity (18.2):
+Amend for tax advantages or tax-law changes. (18.2A(i))
+Modify fiduciaries' powers, except powers to pay beneficiaries. (18.2A(ii))
+Direct suspension of payments to a beneficiary who is involuntarily incarcerated or institutionalized, or has substance, gambling or third-party-influence problems. (18.2B)
+Decide Trustee deadlocks. (18.2C)
+Act itself if the fiduciary fails to act within 60 days of a request. (18.2D)
+Designate successor Trustees. (17.1)
+Suspension procedure: examinations, resumption and treatment of suspended amounts are conditional. (18.3)
+On resumption, the remaining balance, if any, of suspended mandatory distributions is paid.
+Suspended withdrawal rights may be exercised only if still exercisable.
+If the beneficiary dies first, suspended amounts go to alternate beneficiaries. (18.3C)
+Removal: a majority of the Trustees and adult beneficiaries may remove a Trust Protector with or without cause. They must appoint a replacement. (18.5)
+Business and tax
+Closely-held Business: Trustees may retain and operate "the Business." (Art. 22)
+It means interests of 5% or more in an actively conducted business owned by the Settlor or trust at his death, as well as equity interests of 5% or more in corporations, partnerships, LLCs or other business enterprises formed, operated, beneficially owned or participated in by the Settlor before his death, excluding publicly traded interests. (22.4)
+Trustees may carry out the Settlor's options or buy-sell agreements (22.1A) and may sell, vote, recapitalize and delegate (22.1).
+Trustees may take additional reasonable compensation for Business services (22.2) and may act despite personal interests in it (22.3).
+S corporation (Art. 21)
+GST survivorship rule (27.1)
+
+Ambiguities
+7.1A: under a heading for the beneficiary's life, it authorizes distributions from "the Lifetime Trust" to "the Settlor's Spouse." It does not clearly make the descendant beneficiary the distributee.
+Distributions to the Settlor:
+	•	Art. 15 bars payments to the Settlor "except with respect to the Trust for the Settlor hereunder," but no trust has that name.
+	•	The "Surviving Spouse" may be the Settlor (Art. 4), but 13.5 says only that Article 13 does not authorize distributions to or for his benefit.
+	•	[PERSON_02]'s disclaimer returns property to its donor (Art. 2), who may be the Settlor.
+18.2B(ii)(c): it allows suspension where the Trust Protector does "not believe the beneficiary is acting adversely" to his or her own financial well-being. The wording appears inverted.
+18.3A: it gives examination requests to the Trust Protector, but 18.3A(i) has the Trustees choose the doctor and request examinations.
+18.1: the CPA's firm is blank, so the fallback appointer cannot be identified.
+18.5: it is unclear whether "a majority of the Trustees and adult beneficiaries" means the combined group or each group.
+Review Flags
+Trust property: no initial property schedule.  (Recitals; Art. 5)
+Business: the Settlor's options or buy-sell agreements and the identity of Business interests. (22.1A; 22.4)
+GST: whether a division was made and how exemption was allocated. (3.2)
+Withdrawal exclusions: any written instruments excluding holders. (5.5)
+Substitution: any release of the power or successor Substitutor. (25.2)
+	•	

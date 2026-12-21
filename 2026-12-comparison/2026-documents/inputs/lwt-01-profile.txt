@@ -1,0 +1,88 @@
+Summary
+This 2005 will leaves the homes and personal property to the spouse on six-month survival and divides the rest between exemption and QTIP-intended marital trusts for the three children, paying the spouse lifetime income with staggered principal distributions to age 45; the exemption amount and referenced matrimonial agreement need review.
+Testator
+[PERSON_01]
+Dated
+2005 (day and month illegible in copy)
+Independent Executor
+[PERSON_02]
+Successor Independent Co-Executors
+[PERSON_06], [PERSON_07]
+
+Provisions
+Family and property
+Family: spouse [PERSON_02]. Children: [PERSON_03], [PERSON_04], [PERSON_05]. No adoptions. (1.1)
+Separate property: a matrimonial agreement signed before marriage renounces the community property regime. (2.1)
+Legacy to spouse
+Conditional legacy to [PERSON_02]: (3.1)
+family home, currently [ADDRESS_01], [LOCATION_02], Louisiana, with lots and appurtenant rights
+any second residence owned at death
+insurance on both homes
+vehicles, boats, airplanes
+furniture, jewelry and tangible personal property in either home, excluding stocks, bonds, securities and cash
+testatrix's interest in retirement and pension accounts held for or in the name of the spouse
+club memberships
+Survival condition: spouse may accept or reject only if surviving the testatrix by at least six (6) months. (3.2)
+If spouse dies first or within six months: to Trustee of Exemption Trusts "in equal portions by roots."
+Any portion renounced or disclaimed: to Marital Deduction Trusts, with a lifetime usufruct to spouse, continuing beyond remarriage, security waived.
+Exemption Legacy (4.1–4.2)
+Maximum passing free of federal estate tax under the unified credit and state death tax credit or deduction (provided its use does not require an increase in the state death taxes paid), reduced by other gross-estate property not qualifying for marital or charitable deduction.
+To the three Exemption Trusts in equal shares by roots.
+Satisfied with an undivided interest in the rest and remainder of the estate.
+Fixed by final determination in the federal estate tax return.
+May be zero and may be affected by the executor's tax elections.
+Residue
+Spouse survives ≥ six months: to spouse as Trustee of Marital Deduction Trusts, equal shares by roots. (5.1)
+Otherwise: gift to spouse lapses. Residue goes to Trustee of Exemption Trusts in equal portions by roots. (5.1)
+Representation: descendants of a predeceased descendant take the parent's portion per stirpes, subject to the trusts. (5.2)
+No surviving descendants: if all descendants predecease the testatrix or fail to survive her by six months, residue to spouse. (5.3)
+Trusts
+Six trusts, one per child in each set. Both sets have the same terms except as noted.
+Exemption Trusts (Art. IV), funded by the Exemption Legacy and gifts in 3.2 and 5.1. Principal beneficiaries:
+[TRUST_01]: [PERSON_03]
+[TRUST_02]: [PERSON_04]
+[TRUST_03]: [PERSON_05]
+Marital Deduction Trusts (Art. VI), funded by residue and renounced spousal legacies. Principal beneficiaries:
+[TRUST_04]: [PERSON_03]
+[TRUST_05]: [PERSON_04]
+[TRUST_06]: [PERSON_05]
+Intended to qualify for QTIP treatment under IRC §2056(b)(7), with a savings clause. (6.4)
+Trustee: [PERSON_02]. If he fails or ceases to serve, [PERSON_06] and [PERSON_07] serve as successor Co-Trustees; if either successor Co-Trustee fails or ceases to serve, the other may serve alone. (4.1, 6.1)
+Substitute principal beneficiaries: if a principal beneficiary dies intestate and without descendants, the testatrix's descendants by roots take that share. Art. IV says "surviving descendants"; Art. VI says "descendants." (4.5, 6.3)
+Income beneficiaries: spouse for life. Afterward, original and substitute principal beneficiaries, in proportion to their principal interests. (4.4, 6.2)
+Term and principal distribution: each trust lasts at least the spouse's lifetime. After the spouse's death, each terminates separately, paying the beneficiary's share of principal and accumulated income: (4.6, 6.5)
+1/4 at age 25
+1/3 of remainder at 35
+1/2 of remainder at 40
+balance at 45
+Early termination: after spouse's death, the Trustee may, in its sole discretion, terminate any trust wholly or partly "if the Trustee considers such termination to be in the best interest of the beneficiary," even if the beneficiary is restrained from alienating his interest. (4.6, 6.5)
+Interdicted or incompetent principal beneficiary: interest terminates only on later judgment of competence, or at death. (4.6, 6.5)
+On termination: paid free of trust to the principal beneficiary, their succession, or their heirs or legatees. If the beneficiary died intestate without descendants, paid to the substitute beneficiaries. (4.6, 6.5)
+Income during spouse's life: all income to spouse, at least quarterly. (4.7(a), 6.6(a))
+Marital Deduction Trusts only: Accrued or undistributed income at the spouse's death goes to the spouse's estate. Spouse may require investment in income-productive property.
+Income after spouse's death: Trustee's discretion, for health, maintenance, support or education, including college and other degrees, considering other resources. (4.7(b), 6.6(b))
+Principal invasions:
+Exemption Trusts: Trustee may distribute principal to an income beneficiary for health, education, maintenance or support, considering other resources. (4.8) Invasions are "subject to the rights of the principal beneficiaries as forced heirs."; No distribution may impinge on the legitime. None to spouse unless Marital Deduction Trust principal is exhausted.
+Marital Deduction Trusts: same standard, to spouse only during spouse's life, then to a successor income beneficiary. (6.7)
+Executor and tutor
+Independent Executor: spouse [PERSON_02], if he survives, with seizin from death. If spouse predeceases or ceases or fails to serve, [PERSON_06] and [PERSON_07] serve as successor Independent Co-Executors; if either successor Independent Co-Executor fails or ceases to serve, the other may serve alone. (11.1)
+Tutor: if spouse predeceases, [PERSON_07] is Tutor of the person and property of the minor children. Bond is dispensed with for the tutor and successors. (10.1)
+Other provisions
+Simultaneous death: if a legatee and the testatrix die simultaneously or in uncertain order, the testatrix is conclusively presumed to have survived. (8.1)
+Later-born or adopted children: will not revoked; they share equally with other children. (9.1)
+Life insurance estate tax: a policy's named beneficiary pays the proportionate tax caused by including its proceeds in the taxable estate. (11.7)
+Appended Declaration
+Living-will declaration by [PERSON_01], dated 2005, on withholding life-sustaining procedures. (Declaration)
+
+Ambiguities
+Renounced spousal legacies: pass to Marital Deduction Trusts and are also subject to a spousal usufruct. The will does not say how the two coexist. (3.2)
+Residue with no surviving descendants: 5.3 gives residue to spouse outright, with no spousal survival condition. 5.1 gives it to Marital Deduction Trusts, or to Exemption Trusts if spouse does not survive six months. (5.1, 5.3)
+Spouse's pronouns: "his" in 6.2 and "he" in 11.1, but 7.3 refers to income rights "during her lifetime." (7.3)
+Review Flags
+Exemption Legacy amount: not stated. It depends on the applicable exclusion, state death tax rules and the federal estate tax return. (4.2)
+Matrimonial agreement: referenced, not included. (2.1)
+Forced heirship: invasions are limited by the legitime of forced heirs, who are not identified. (4.8)
+Second residence: not identified. (3.1(b))
+Business agreements: Trustee is bound by any by-laws, buy-sell, stock redemption and other agreements governing stock or securities in trust. (7.17)
+Declaration: copy does not legibly show which life-sustaining option was initialed. (Declaration)
+	•	
